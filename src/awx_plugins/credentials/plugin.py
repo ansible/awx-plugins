@@ -69,5 +69,8 @@ class CertFiles:
         exc_val: BaseException | None,
         exc_tb: _tps.TracebackType | None,
     ) -> None:
-        if self.certfile and os.path.exists(self.certfile.name):
+        if not self.certfile:
+            return
+        self.certfile.close()
+        if os.path.exists(self.certfile.name):
             os.remove(self.certfile.name)
