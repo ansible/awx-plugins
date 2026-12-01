@@ -605,7 +605,10 @@ def kv_backend(  # noqa: WPS211 -- the same as too-many-arguments
     namespace: str | None = None,
     **_discarded_kwargs: _t.Unpack[_EmptyKwargs],
 ) -> str:
-    request_kwargs: dict[str, object] = {
+    request_kwargs: dict[
+        str,
+        int | bool | dict[str, str | None] | str | None,
+    ] = {
         'timeout': 30,
         'allow_redirects': False,
     }
