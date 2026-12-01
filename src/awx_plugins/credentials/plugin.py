@@ -1,6 +1,3 @@
-# FIXME: the following violations must be addressed gradually and unignored
-# mypy: disable-error-code="no-untyped-def"
-
 import os
 import tempfile
 import typing
@@ -19,7 +16,7 @@ class CredentialPlugin(typing.NamedTuple):
     plugin_description: str = ''
 
 
-def raise_for_status(resp):
+def raise_for_status(resp):  # type: ignore[no-untyped-def]  # FIXME
     resp.raise_for_status()
     if resp.status_code >= 300:
         exc = HTTPError()
