@@ -1,10 +1,16 @@
+from __future__ import annotations
+
 import os
 import tempfile
 import typing
 
 from requests.exceptions import HTTPError
 
-from . import _types
+
+if typing.TYPE_CHECKING:
+    import types as _tps
+
+    from . import _types
 
 
 class CredentialPlugin(typing.NamedTuple):
@@ -57,6 +63,11 @@ class CertFiles:
         self.certfile.flush()
         return str(self.certfile.name)
 
-    def __exit__(self, *args: object) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: _tps.TracebackType | None,
+    ) -> None:
         if self.certfile and os.path.exists(self.certfile.name):
             os.remove(self.certfile.name)
