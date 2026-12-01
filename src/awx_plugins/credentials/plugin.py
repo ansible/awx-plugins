@@ -61,7 +61,7 @@ class CertFiles:
         return str(self.certfile.name)
 
     def __exit__(self, *args: object) -> None:
-        if not self.certfile:
+        if self.certfile is None:
             return
         self.certfile.close()
         if os.path.exists(self.certfile.name):
