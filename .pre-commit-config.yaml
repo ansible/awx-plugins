@@ -202,6 +202,74 @@ repos:
   rev: v2.1.0
   hooks:
   - id: mypy
+    alias: mypy-py315
+    name: MyPy, for Python 3.15
+    additional_dependencies:
+    - >-  # standard interface declarations for AWX plugins
+      awx_plugins.interfaces == 0.0.1a4
+    - azure-identity  # needed by credentials.azure_kv
+    - azure-keyvault  # needed by credentials.azure_kv
+    - boto3-stubs  # needed by credentials.awx_secretsmanager
+    - hypothesis
+    - lxml  # dep of `--txt-report`, `--cobertura-xml-report` & `--html-report`
+    - msrestazure  # needed by credentials.azure_kv
+    - PyGithub  # needed by credentials.github_app
+    - pytest
+    - pytest-mock
+    - pytest-subtests
+    - python-dsv-sdk >= 1.0.4  # needed by credentials.thycotic_dsv
+    - python-tss-sdk >= 1.2.1  # needed by credentials.thycotic_tss
+    - tox  # needed by `toxfile.py`
+    - types-PyYAML  # needed by credentials.injectors, inventory.plugins
+    # The following dependency is used in `credentials.aim`,
+    # `credentials.centrify_vault`, `credentials.conjur`
+    # and `credentials.hashivault`:
+    - types-requests
+    args:
+    - --python-version=3.15
+    - --any-exprs-report=.tox/.tmp/.test-results/mypy--py-3.15
+    - --cobertura-xml-report=.tox/.tmp/.test-results/mypy--py-3.15
+    - --html-report=.tox/.tmp/.test-results/mypy--py-3.15
+    - --linecount-report=.tox/.tmp/.test-results/mypy--py-3.15
+    - --linecoverage-report=.tox/.tmp/.test-results/mypy--py-3.15
+    - --lineprecision-report=.tox/.tmp/.test-results/mypy--py-3.15
+    - --txt-report=.tox/.tmp/.test-results/mypy--py-3.15
+    pass_filenames: false
+  - id: mypy
+    alias: mypy-py314
+    name: MyPy, for Python 3.14
+    additional_dependencies:
+    - >-  # standard interface declarations for AWX plugins
+      awx_plugins.interfaces == 0.0.1a4
+    - azure-identity  # needed by credentials.azure_kv
+    - azure-keyvault  # needed by credentials.azure_kv
+    - boto3-stubs  # needed by credentials.awx_secretsmanager
+    - hypothesis
+    - lxml  # dep of `--txt-report`, `--cobertura-xml-report` & `--html-report`
+    - msrestazure  # needed by credentials.azure_kv
+    - PyGithub  # needed by credentials.github_app
+    - pytest
+    - pytest-mock
+    - pytest-subtests
+    - python-dsv-sdk >= 1.0.4  # needed by credentials.thycotic_dsv
+    - python-tss-sdk >= 1.2.1  # needed by credentials.thycotic_tss
+    - tox  # needed by `toxfile.py`
+    - types-PyYAML  # needed by credentials.injectors, inventory.plugins
+    # The following dependency is used in `credentials.aim`,
+    # `credentials.centrify_vault`, `credentials.conjur`
+    # and `credentials.hashivault`:
+    - types-requests
+    args:
+    - --python-version=3.14
+    - --any-exprs-report=.tox/.tmp/.test-results/mypy--py-3.14
+    - --cobertura-xml-report=.tox/.tmp/.test-results/mypy--py-3.14
+    - --html-report=.tox/.tmp/.test-results/mypy--py-3.14
+    - --linecount-report=.tox/.tmp/.test-results/mypy--py-3.14
+    - --linecoverage-report=.tox/.tmp/.test-results/mypy--py-3.14
+    - --lineprecision-report=.tox/.tmp/.test-results/mypy--py-3.14
+    - --txt-report=.tox/.tmp/.test-results/mypy--py-3.14
+    pass_filenames: false
+  - id: mypy
     alias: mypy-py313
     name: MyPy, for Python 3.13
     additional_dependencies:
