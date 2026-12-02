@@ -2,17 +2,21 @@
 
 from __future__ import annotations
 
-import os as _os
+import contextlib as _ctx
+import pathlib as _pth
 import tempfile as _tmp_file
 import typing as _t
 
 
-if _t.TYPE_CHECKING:
-    import types as _tps
+@_ctx.contextmanager
+def _store_self_cleaned_tmp_files(
+    *,
+    certificate: str | None,
+    private_key: str | None = None,
+) -> _t.Generator[_pth.Path | None, None, None]:
+    """Write a certificate and key to $TMPDIR.
 
-
-class CertFiles:
-    """A context manager for writing a certificate and key to $TMPDIR.
+    Meant for use as a context manager (or a decorator).
 
     The key is optional. It's cleaned up afterwards.
 
@@ -22,51 +26,22 @@ class CertFiles:
     certificate chain (generally, for HTTPS requests plugins make via the
     Python requests library)
 
-    with CertFiles(cert_data, key_data) as cert:
+    with CertFiles(cert_data, key_data) as cert_path:
         # cert is string representing a path to the certificate or PEM file
         # temporarily written to disk
-        requests.post(..., cert=cert)
+        requests.post(..., cert=str(cert_path))
     """
+    if not certificate:
+        yield None
+        return
 
-    certfile: _t.IO[bytes] | None = None
+    with _tmp_file.NamedTemporaryFile(mode='wb') as cert_fd:
+        cert_fd.write(certificate.encode(encoding='utf-8'))
+        if private_key is not None:
+            cert_fd.write(b'\n')
+            cert_fd.write(private_key.encode(encoding='utf-8'))
+        cert_fd.flush()
+        yield _pth.Path(cert_fd.name)
 
-    def __init__(
-        self: _t.Self,
-        cert: str | None,
-        key: str | None = None,
-    ) -> None:
-        """Store the public and the private key values."""
-        self.cert = cert
-        self.key = key
 
-    def __enter__(self: _t.Self) -> str | None:
-        """Write the merged public and private key into a file."""
-        if not self.cert:
-            return None
-
-        # FIXME: This shadows the class attribute which was in the original
-        # FIXME: implementation but is rather pointless.
-        self.certfile = _tmp_file.NamedTemporaryFile(  # noqa: WPS601
-            mode='wb',
-            delete=False,
-        )
-        self.certfile.write(self.cert.encode())
-        if self.key:
-            self.certfile.write(b'\n')
-            self.certfile.write(self.key.encode())
-        self.certfile.flush()
-        return str(self.certfile.name)
-
-    def __exit__(
-        self: _t.Self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: _tps.TracebackType | None,
-    ) -> None:
-        """Clean up the temporary file upon CM exit."""
-        if self.certfile is None:
-            return
-        self.certfile.close()
-        # FIXME: The following expressions contain `typing.Any`
-        if _os.path.exists(self.certfile.name):  # type: ignore[misc]
-            _os.remove(self.certfile.name)  # type: ignore[misc]
+CertFiles = _store_self_cleaned_tmp_files
