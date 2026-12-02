@@ -18,7 +18,8 @@ from awx_plugins.interfaces._temporary_private_django_api import (  # noqa: WPS4
 import requests
 
 from . import _types
-from .plugin import CertFiles, CredentialPlugin, raise_for_status
+from ._private_api import _fs
+from .plugin import CredentialPlugin, raise_for_status
 
 
 _AUTH_TOKEN: _ctx_vars.ContextVar[str] = _ctx_vars.ContextVar('_AUTH_TOKEN')
@@ -491,8 +492,8 @@ def _revoke_self_token(
     sess.headers['X-Vault-Token'] = vault_token
     if namespace != '':
         sess.headers['X-Vault-Namespace'] = namespace
-    with CertFiles(cacert) as cert:
-        resp = sess.post(url, verify=cert, timeout=30)
+    with _fs.CertFiles(certificate=cacert) as cert:
+        resp = sess.post(url, verify=str(cert), timeout=30)
     resp.raise_for_status()
 
 
@@ -568,18 +569,18 @@ def method_auth(**kwargs):
     request_url = '/'.join([url, 'auth', auth_path, 'login']).rstrip('/')
     if kwargs['auth_param'].get('username'):
         request_url = request_url + '/' + (kwargs['username'])
-    with CertFiles(cacert) as cert:
-        request_kwargs['verify'] = cert
+    with _fs.CertFiles(certificate=cacert) as cert:
+        request_kwargs['verify'] = str(cert)
         # TLS client certificate support
         if kwargs.get('client_cert_public') and kwargs.get(
             'client_cert_private',
         ):
             # Add client cert to requests Session before making call
-            with CertFiles(
-                kwargs['client_cert_public'],
-                key=kwargs['client_cert_private'],
+            with _fs.CertFiles(
+                certificate=kwargs['client_cert_public'],
+                private_key=kwargs['client_cert_private'],
             ) as client_cert:
-                sess.cert = client_cert
+                sess.cert = str(client_cert)
                 resp = sess.post(request_url, **request_kwargs)
         else:
             # Make call without client certificate
@@ -643,8 +644,8 @@ def kv_backend(  # noqa: WPS211 -- the same as too-many-arguments
         path_segments = [secret_path]
 
     request_url = urljoin(url, '/'.join(['v1'] + path_segments)).rstrip('/')
-    with CertFiles(cacert) as cert:
-        request_kwargs['verify'] = cert
+    with _fs.CertFiles(certificate=cacert) as cert:
+        request_kwargs['verify'] = str(cert)
         request_retries = 0
         while request_retries < 5:
             response = sess.get(request_url, **request_kwargs)
@@ -717,8 +718,8 @@ def ssh_backend(  # noqa: WPS211 -- the same as too-many-arguments
     # https://www.vaultproject.io/api/secret/ssh/index.html#sign-ssh-key
     request_url = '/'.join([url, secret_path, 'sign', role]).rstrip('/')
 
-    with CertFiles(cacert) as cert:
-        request_kwargs['verify'] = cert
+    with _fs.CertFiles(certificate=cacert) as cert:
+        request_kwargs['verify'] = str(cert)
         request_retries = 0
         while request_retries < 5:
             resp = sess.post(request_url, **request_kwargs)

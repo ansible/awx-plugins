@@ -1,0 +1,47 @@
+"""Utils for temporarily storing files on disk."""
+
+from __future__ import annotations
+
+import contextlib as _ctx
+import pathlib as _pth
+import tempfile as _tmp_file
+import typing as _t
+
+
+@_ctx.contextmanager
+def _store_self_cleaned_tmp_files(
+    *,
+    certificate: str | None,
+    private_key: str | None = None,
+) -> _t.Generator[_pth.Path | None, None, None]:
+    """Write a certificate and key to $TMPDIR.
+
+    Meant for use as a context manager (or a decorator).
+
+    The key is optional. It's cleaned up afterwards.
+
+    This is particularly useful as a shared resource for credential plugins
+    that want to pull cert/key data out of the database and persist it
+    temporarily to the file system so that it can loaded into the OpenSSL
+    certificate chain (generally, for HTTPS requests plugins make via the
+    Python requests library)
+
+    with CertFiles(cert_data, key_data) as cert_path:
+        # cert is string representing a path to the certificate or PEM file
+        # temporarily written to disk
+        requests.post(..., cert=str(cert_path))
+    """
+    if not certificate:
+        yield None
+        return
+
+    with _tmp_file.NamedTemporaryFile(mode='wb') as cert_fd:
+        cert_fd.write(certificate.encode(encoding='utf-8'))
+        if private_key is not None:
+            cert_fd.write(b'\n')
+            cert_fd.write(private_key.encode(encoding='utf-8'))
+        cert_fd.flush()
+        yield _pth.Path(cert_fd.name)
+
+
+CertFiles = _store_self_cleaned_tmp_files
