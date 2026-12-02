@@ -10,7 +10,8 @@ from awx_plugins.interfaces._temporary_private_django_api import (  # noqa: WPS4
 import requests as requests
 
 from . import _types
-from .plugin import CertFiles, CredentialPlugin, raise_for_status
+from ._private_api import _fs
+from .plugin import CredentialPlugin, raise_for_status
 
 
 aim_inputs: _types.PluginInputs = {
@@ -118,11 +119,14 @@ def aim_backend(**kwargs):
     request_qs = '?' + urlencode(query_params, quote_via=quote)
     request_url = urljoin(url, '/'.join([webservice_id, 'api', 'Accounts']))
 
-    with CertFiles(client_cert, client_key) as cert:
+    with _fs.CertFiles(
+        certificate=client_cert,
+        private_key=client_key,
+    ) as cert:
         res = requests.get(
             request_url + request_qs,
             timeout=30,
-            cert=cert,
+            cert=str(cert),
             verify=verify,
             allow_redirects=False,
         )

@@ -11,7 +11,8 @@ from awx_plugins.interfaces._temporary_private_django_api import (  # noqa: WPS4
 
 import requests
 
-from .plugin import CertFiles, CredentialPlugin, raise_for_status
+from ._private_api import _fs
+from .plugin import CredentialPlugin, raise_for_status
 
 
 conjur_inputs = {
@@ -104,9 +105,9 @@ def conjur_backend(**kwargs):
         'allow_redirects': False,
     }
 
-    with CertFiles(cacert) as cert:
+    with _fs.CertFiles(certificate=cacert) as cert:
         # https://www.conjur.org/api.html#authentication-authenticate-post
-        auth_kwargs['verify'] = cert
+        auth_kwargs['verify'] = str(cert)
         try:
             resp = requests.post(  # noqa: S113; FIXME: add a reasonable timeout
                 urljoin(
@@ -171,8 +172,8 @@ def conjur_backend(**kwargs):
         path = '?'.join([path, ver])
         path_conjurcloud = '?'.join([path_conjurcloud, ver])
 
-    with CertFiles(cacert) as cert:
-        lookup_kwargs['verify'] = cert
+    with _fs.CertFiles(certificate=cacert) as cert:
+        lookup_kwargs['verify'] = str(cert)
         try:
             resp = requests.get(path, timeout=30, **lookup_kwargs)
             resp.raise_for_status()

@@ -424,7 +424,7 @@ def session_class_mock(mocker: MockerFixture) -> object:
 def _cert_files_mock(mocker: MockerFixture) -> None:
     """Replace ``CertFiles`` class with a dummy."""
     mocker.patch.object(
-        hashivault,
+        hashivault._fs,
         'CertFiles',
         autospec=True,
     ).return_value.__enter__.return_value = 'cert_path'
