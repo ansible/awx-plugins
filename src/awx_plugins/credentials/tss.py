@@ -5,7 +5,7 @@ from awx_plugins.interfaces._temporary_private_django_api import (  # noqa: WPS4
     gettext_noop as _,
 )
 
-from . import _types
+from ._private_api import _types
 
 
 try:

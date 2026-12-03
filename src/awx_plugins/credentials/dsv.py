@@ -12,7 +12,7 @@ from delinea.secrets.vault import (
     SecretsVault as SecretsVault,
 )
 
-from . import _types
+from ._private_api import _types
 
 
 class Settings:

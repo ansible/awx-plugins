@@ -32,7 +32,7 @@ from azure.keyvault.secrets import SecretClient
 # NOTE: Alternatively, the dependency can be replaced.
 from msrestazure import azure_cloud  # type: ignore[import-untyped]
 
-from . import _types
+from ._private_api import _types
 
 
 # https://github.com/Azure/msrestazure-for-python/blob/master/msrestazure/azure_cloud.py

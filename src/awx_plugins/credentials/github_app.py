@@ -28,7 +28,7 @@ from github.GithubException import (
     UnknownObjectException,
 )
 
-from . import _types
+from ._private_api import _types
 
 
 __all__ = ('github_app_lookup',)  # noqa: WPS410

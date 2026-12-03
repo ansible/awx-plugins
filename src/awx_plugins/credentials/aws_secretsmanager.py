@@ -8,7 +8,7 @@ from awx_plugins.interfaces._temporary_private_django_api import (  # noqa: WPS4
 import boto3
 from botocore.exceptions import ClientError
 
-from . import _types
+from ._private_api import _types
 
 
 secrets_manager_inputs: _types.PluginInputs = {

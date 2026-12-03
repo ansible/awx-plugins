@@ -11,8 +11,7 @@ from awx_plugins.interfaces._temporary_private_django_api import (  # noqa: WPS4
 
 import requests
 
-from . import _types
-from ._private_api import _fs, _http_responses
+from ._private_api import _fs, _http_responses, _types
 
 
 conjur_inputs = {

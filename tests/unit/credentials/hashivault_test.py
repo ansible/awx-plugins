@@ -11,7 +11,8 @@ from unittest import mock as _unittest_mock  # noqa: TID251 -- forbidden import
 import pytest
 from pytest_mock import MockerFixture
 
-from awx_plugins.credentials import _types, hashivault
+from awx_plugins.credentials import hashivault
+from awx_plugins.credentials._private_api import _types
 
 
 def test_hashivault_approle_auth() -> None:
