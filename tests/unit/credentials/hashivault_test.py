@@ -433,7 +433,11 @@ def _cert_files_mock(mocker: MockerFixture) -> None:
 @pytest.fixture
 def _suppress_raise_for_status(mocker: MockerFixture) -> None:
     """Suppress ``requests``' HTTP return code checks."""
-    mocker.patch.object(hashivault, 'raise_for_status', autospec=True)
+    mocker.patch.object(
+        hashivault._http_responses,
+        'assert_immediate_success',
+        autospec=True,
+    )
 
 
 def test_vault_token_no_workload_identity(

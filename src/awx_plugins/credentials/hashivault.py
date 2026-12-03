@@ -18,8 +18,8 @@ from awx_plugins.interfaces._temporary_private_django_api import (  # noqa: WPS4
 import requests
 
 from . import _types
-from ._private_api import _fs
-from .plugin import CredentialPlugin, raise_for_status
+from ._private_api import _fs, _http_responses
+from .plugin import CredentialPlugin
 
 
 _AUTH_TOKEN: _ctx_vars.ContextVar[str] = _ctx_vars.ContextVar('_AUTH_TOKEN')
@@ -655,7 +655,7 @@ def kv_backend(  # noqa: WPS211 -- the same as too-many-arguments
                 time.sleep(1)
             else:
                 break
-    raise_for_status(response)
+    _http_responses.assert_immediate_success(response)
 
     json = response.json()
     if api_version == 'v2':
@@ -729,7 +729,7 @@ def ssh_backend(  # noqa: WPS211 -- the same as too-many-arguments
                 time.sleep(1)
             else:
                 break
-    raise_for_status(resp)
+    _http_responses.assert_immediate_success(resp)
     return str(resp.json()['data']['signed_key'])
 
 

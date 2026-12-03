@@ -10,7 +10,8 @@ from awx_plugins.interfaces._temporary_private_django_api import (  # noqa: WPS4
 import requests
 
 from . import _types
-from .plugin import CredentialPlugin, raise_for_status
+from ._private_api import _http_responses
+from .plugin import CredentialPlugin
 
 
 pas_inputs: _types.PluginInputs = {
@@ -107,7 +108,7 @@ def handle_auth(**kwargs):
             30,
         ),
     )
-    raise_for_status(response)
+    _http_responses.assert_immediate_success(response)
     try:
         return response.json()['access_token']
     except KeyError:
@@ -139,7 +140,7 @@ def get_ID(**kwargs):
             30,
         ),
     )
-    raise_for_status(response)
+    _http_responses.assert_immediate_success(response)
     try:
         result_str = response.json()['Result']['Results']
         return result_str[0]['Row']['ID']
@@ -161,7 +162,7 @@ def get_passwd(**kwargs):
         verify=True,
         timeout=(5, 30),
     )
-    raise_for_status(response)
+    _http_responses.assert_immediate_success(response)
     try:
         return response.json()['Result']['Password']
     except KeyError:
