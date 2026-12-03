@@ -11,8 +11,7 @@ from awx_plugins.interfaces._temporary_private_django_api import (  # noqa: WPS4
 
 import requests
 
-from ._private_api import _fs, _http_responses
-from .plugin import CredentialPlugin
+from ._private_api import _fs, _http_responses, _types
 
 
 conjur_inputs = {
@@ -183,7 +182,7 @@ def conjur_backend(**kwargs):
     return resp.text
 
 
-conjur_plugin = CredentialPlugin(
+conjur_plugin = _types.CredentialPlugin(
     'CyberArk Conjur Secrets Manager Lookup',
     inputs=conjur_inputs,
     backend=conjur_backend,

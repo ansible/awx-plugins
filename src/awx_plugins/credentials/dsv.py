@@ -12,8 +12,7 @@ from delinea.secrets.vault import (
     SecretsVault as SecretsVault,
 )
 
-from . import _types
-from .plugin import CredentialPlugin
+from ._private_api import _types
 
 
 class Settings:
@@ -140,7 +139,7 @@ def dsv_backend(**kwargs):
     return dsv_secret['data'][secret_field]
 
 
-dsv_plugin = CredentialPlugin(
+dsv_plugin = _types.CredentialPlugin(
     name='Thycotic DevOps Secrets Vault',
     inputs=dsv_inputs,
     backend=dsv_backend,

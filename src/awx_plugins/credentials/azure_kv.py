@@ -32,8 +32,7 @@ from azure.keyvault.secrets import SecretClient
 # NOTE: Alternatively, the dependency can be replaced.
 from msrestazure import azure_cloud  # type: ignore[import-untyped]
 
-from . import _types
-from .plugin import CredentialPlugin
+from ._private_api import _types
 
 
 # https://github.com/Azure/msrestazure-for-python/blob/master/msrestazure/azure_cloud.py
@@ -171,7 +170,7 @@ def azure_keyvault_backend(  # noqa: WPS211
     return keyvault_secret.value
 
 
-azure_keyvault_plugin = CredentialPlugin(
+azure_keyvault_plugin = _types.CredentialPlugin(
     'Microsoft Azure Key Vault',
     inputs=azure_keyvault_inputs,
     backend=azure_keyvault_backend,

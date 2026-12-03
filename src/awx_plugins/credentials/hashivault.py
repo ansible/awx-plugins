@@ -17,9 +17,7 @@ from awx_plugins.interfaces._temporary_private_django_api import (  # noqa: WPS4
 
 import requests
 
-from . import _types
-from ._private_api import _fs, _http_responses
-from .plugin import CredentialPlugin
+from ._private_api import _fs, _http_responses, _types
 
 
 _AUTH_TOKEN: _ctx_vars.ContextVar[str] = _ctx_vars.ContextVar('_AUTH_TOKEN')
@@ -733,26 +731,26 @@ def ssh_backend(  # noqa: WPS211 -- the same as too-many-arguments
     return str(resp.json()['data']['signed_key'])
 
 
-hashivault_kv_plugin = CredentialPlugin(
+hashivault_kv_plugin = _types.CredentialPlugin(
     'HashiCorp Vault Secret Lookup',
     inputs=hashi_kv_inputs,
     backend=kv_backend,
 )
 
-hashivault_ssh_plugin = CredentialPlugin(
+hashivault_ssh_plugin = _types.CredentialPlugin(
     'HashiCorp Vault Signed SSH',
     inputs=hashi_ssh_inputs,
     backend=ssh_backend,
 )
 
-hashivault_kv_oidc_plugin = CredentialPlugin(
+hashivault_kv_oidc_plugin = _types.CredentialPlugin(
     'HashiCorp Vault Secret Lookup (OIDC)',
     inputs=hashi_kv_oidc_inputs,
     backend=kv_backend,
     plugin_description='Uses OIDC/JWT authentication for enhanced security with short-lived tokens',
 )
 
-hashivault_ssh_oidc_plugin = CredentialPlugin(
+hashivault_ssh_oidc_plugin = _types.CredentialPlugin(
     'HashiCorp Vault Signed SSH (OIDC)',
     inputs=hashi_ssh_oidc_inputs,
     backend=ssh_backend,

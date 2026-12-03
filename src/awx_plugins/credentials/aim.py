@@ -9,9 +9,7 @@ from awx_plugins.interfaces._temporary_private_django_api import (  # noqa: WPS4
 
 import requests as requests
 
-from . import _types
-from ._private_api import _fs, _http_responses
-from .plugin import CredentialPlugin
+from ._private_api import _fs, _http_responses, _types
 
 
 aim_inputs: _types.PluginInputs = {
@@ -165,7 +163,7 @@ def aim_backend(**kwargs):
     return res.json()[object_property]
 
 
-aim_plugin = CredentialPlugin(
+aim_plugin = _types.CredentialPlugin(
     'CyberArk Central Credential Provider Lookup',
     inputs=aim_inputs,
     backend=aim_backend,

@@ -5,8 +5,7 @@ from awx_plugins.interfaces._temporary_private_django_api import (  # noqa: WPS4
     gettext_noop as _,
 )
 
-from . import _types
-from .plugin import CredentialPlugin
+from ._private_api import _types
 
 
 try:
@@ -103,7 +102,7 @@ def tss_backend(**kwargs):
     return secret.fields[kwargs['secret_field']].value
 
 
-tss_plugin = CredentialPlugin(
+tss_plugin = _types.CredentialPlugin(
     'Thycotic Secret Server',
     tss_inputs,
     tss_backend,
