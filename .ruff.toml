@@ -253,11 +253,6 @@ testing = [
   "D103",
 ]
 
-"src/awx_plugins/credentials/plugin.py" = [
-  # The following ignores must be fixed and the entries removed from this config:
-  "D100",
-]
-
 "src/awx_plugins/credentials/plugins.py" = [
   # The following ignores must be fixed and the entries removed from this config:
   "D100",

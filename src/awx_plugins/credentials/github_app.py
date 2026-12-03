@@ -29,7 +29,6 @@ from github.GithubException import (
 )
 
 from . import _types
-from .plugin import CredentialPlugin
 
 
 __all__ = ('github_app_lookup',)  # noqa: WPS410
@@ -174,7 +173,7 @@ def extract_github_app_install_token(  # noqa: WPS210
         ) from github_broken_exc
 
 
-github_app_lookup = CredentialPlugin(
+github_app_lookup = _types.CredentialPlugin(
     'GitHub App Installation Access Token Lookup',
     inputs=github_app_inputs,
     backend=extract_github_app_install_token,

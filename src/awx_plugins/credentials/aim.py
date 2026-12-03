@@ -11,7 +11,6 @@ import requests as requests
 
 from . import _types
 from ._private_api import _fs, _http_responses
-from .plugin import CredentialPlugin
 
 
 aim_inputs: _types.PluginInputs = {
@@ -165,7 +164,7 @@ def aim_backend(**kwargs):
     return res.json()[object_property]
 
 
-aim_plugin = CredentialPlugin(
+aim_plugin = _types.CredentialPlugin(
     'CyberArk Central Credential Provider Lookup',
     inputs=aim_inputs,
     backend=aim_backend,

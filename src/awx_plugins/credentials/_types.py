@@ -36,3 +36,12 @@ class PluginInputs(_t.TypedDict):
     fields: list[FieldDict]
     metadata: list[MetadataDict]
     required: list[str]
+
+
+class CredentialPlugin(_t.NamedTuple):
+    """Schema for credential plugins."""
+
+    name: str
+    inputs: PluginInputs
+    backend: object
+    plugin_description: str = ''

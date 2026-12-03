@@ -12,7 +12,6 @@ import pytest
 from pytest_mock import MockerFixture
 
 from awx_plugins.credentials import _types, hashivault
-from awx_plugins.credentials.plugin import CredentialPlugin
 
 
 def test_hashivault_approle_auth() -> None:
@@ -334,7 +333,7 @@ def test_hashivault_handle_auth_not_enough_args() -> None:
     ),
 )
 def test_plugin_input_ids(
-    plugin: CredentialPlugin,
+    plugin: _types.CredentialPlugin,
     field_type: _t.Literal['fields', 'metadata'],
     expected_ids: list[str],
 ) -> None:
@@ -372,7 +371,7 @@ def test_workload_identity_token_field_not_req(
     ),
 )
 def test_oidc_plugin_has_one_internal_field(
-    plugin: CredentialPlugin,
+    plugin: _types.CredentialPlugin,
 ) -> None:
     """Verify OIDC plugins have exactly one internal field."""
     internal_fields = [
@@ -390,7 +389,7 @@ def test_oidc_plugin_has_one_internal_field(
     ),
 )
 def test_non_oidc_plugins_have_no_internal_fields(
-    plugin: CredentialPlugin,
+    plugin: _types.CredentialPlugin,
 ) -> None:
     """Verify non-OIDC plugins have no internal fields."""
     internal_fields = [
@@ -701,7 +700,7 @@ def test_backend_revokes_oidc_token(
         pytest.param(hashivault.hashivault_ssh_oidc_plugin, id='ssh-oidc'),
     ),
 )
-def test_oidc_plugin_has_description(plugin: CredentialPlugin) -> None:
+def test_oidc_plugin_has_description(plugin: _types.CredentialPlugin) -> None:
     """Verify OIDC plugins have a non-empty plugin_description."""
     assert plugin.plugin_description != ''
 
@@ -714,7 +713,7 @@ def test_oidc_plugin_has_description(plugin: CredentialPlugin) -> None:
     ),
 )
 def test_non_oidc_plugin_has_empty_description(
-    plugin: CredentialPlugin,
+    plugin: _types.CredentialPlugin,
 ) -> None:
     """Verify non-OIDC plugins default to an empty plugin_description."""
     assert plugin.plugin_description == ''
@@ -722,7 +721,7 @@ def test_non_oidc_plugin_has_empty_description(
 
 def test_credential_plugin_description_default() -> None:
     """Verify CredentialPlugin defaults plugin_description to empty string."""
-    plugin = CredentialPlugin(
+    plugin = _types.CredentialPlugin(
         name='test',
         inputs={'fields': [], 'metadata': [], 'required': []},
         backend=None,
