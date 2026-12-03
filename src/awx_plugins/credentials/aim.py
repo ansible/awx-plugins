@@ -10,8 +10,8 @@ from awx_plugins.interfaces._temporary_private_django_api import (  # noqa: WPS4
 import requests as requests
 
 from . import _types
-from ._private_api import _fs
-from .plugin import CredentialPlugin, raise_for_status
+from ._private_api import _fs, _http_responses
+from .plugin import CredentialPlugin
 
 
 aim_inputs: _types.PluginInputs = {
@@ -144,7 +144,7 @@ def aim_backend(**kwargs):
     )
     res.url = f'{request_url}?{sensitive_request_qs}'
 
-    raise_for_status(res)
+    _http_responses.assert_immediate_success(res)
     # CCP returns the property name capitalized, username is camel case
     # so we need to handle that case
     if object_property == '':

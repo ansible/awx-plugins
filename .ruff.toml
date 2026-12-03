@@ -255,19 +255,7 @@ testing = [
 
 "src/awx_plugins/credentials/plugin.py" = [
   # The following ignores must be fixed and the entries removed from this config:
-  "ANN001",
-  "ANN002",
-  "ANN201",
-  "ANN204",
-  "B010",
   "D100",
-  "D101",
-  "D103",
-  "D105",
-  "D107",
-  "D205",
-  "D400",
-  "E731",
 ]
 
 "src/awx_plugins/credentials/plugins.py" = [

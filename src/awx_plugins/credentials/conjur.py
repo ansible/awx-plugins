@@ -11,8 +11,8 @@ from awx_plugins.interfaces._temporary_private_django_api import (  # noqa: WPS4
 
 import requests
 
-from ._private_api import _fs
-from .plugin import CredentialPlugin, raise_for_status
+from ._private_api import _fs, _http_responses
+from .plugin import CredentialPlugin
 
 
 conjur_inputs = {
@@ -142,7 +142,7 @@ def conjur_backend(**kwargs):
                 # timeout=1,
                 **auth_kwargs,
             )
-    raise_for_status(resp)
+    _http_responses.assert_immediate_success(resp)
     token = resp.content.decode('utf-8')
 
     lookup_kwargs = {
@@ -179,7 +179,7 @@ def conjur_backend(**kwargs):
             resp.raise_for_status()
         except requests.exceptions.HTTPError:
             resp = requests.get(path_conjurcloud, timeout=30, **lookup_kwargs)
-    raise_for_status(resp)
+    _http_responses.assert_immediate_success(resp)
     return resp.text
 
 
