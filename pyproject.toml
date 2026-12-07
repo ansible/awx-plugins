@@ -166,7 +166,6 @@ credentials-azure-kv = [
   "azure-identity",
   "azure-keyvault",
   "msrestazure",
-  "PyJWT >= 2",
   "requests",
 ]
 credentials-azure-kv-oidc = [
@@ -174,7 +173,6 @@ credentials-azure-kv-oidc = [
   "azure-identity",
   "azure-keyvault",
   "msrestazure",
-  "PyJWT >= 2",
   "requests",
 ]
 credentials-github-app = [

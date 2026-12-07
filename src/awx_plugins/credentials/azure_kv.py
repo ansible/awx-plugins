@@ -22,7 +22,6 @@ from awx_plugins.interfaces._temporary_private_django_api import (  # noqa: WPS4
     gettext_noop as _,
 )
 
-import jwt
 import requests
 from azure.core import exceptions as _az_exc
 from azure.core.credentials import AccessToken, TokenCredential
@@ -215,22 +214,6 @@ _INVALID_TOKEN_RESPONSE = (
 )
 
 
-def _check_assertion_audience(assertion: str, url: str) -> None:
-    try:
-        claims = jwt.decode(assertion, options={'verify_signature': False})
-    except jwt.InvalidTokenError:
-        raise RuntimeError(
-            'The AAP workload identity token is invalid.',
-        ) from None
-
-    # Entra validates the signature and trust; these claims can only deny use.
-    audience = claims.get('aud')
-    if audience not in (url, [url]):
-        raise RuntimeError(
-            'The workload identity token audience does not match the vault URL.',
-        )
-
-
 def _parse_token_response(response: requests.Response) -> AccessToken:
     try:
         token_response = response.json()
@@ -341,7 +324,6 @@ def azure_keyvault_oidc_backend(**kwargs: str) -> str | None:
     if not assertion:
         raise RuntimeError('An AAP workload identity token is required.')
 
-    _check_assertion_audience(assertion, kwargs['url'])
     credential = _FederatedCredential(
         tenant=kwargs['tenant'],
         client=kwargs['client'],

@@ -367,15 +367,16 @@ def test_azure_oidc_missing_workload_token(
         42,
     ),
 )
-def test_azure_oidc_rejects_wrong_audience(
+def test_azure_oidc_handles_rejected_audience(
     azure_service: _AzureService,
     audience: object,
 ) -> None:
-    """Reject an assertion not scoped exclusively to the requested vault."""
+    """Surface a simulated Entra rejection of an assertion's audience."""
+    azure_service.token_status = _HTTP_BAD_REQUEST
     assertion = jwt.encode({'aud': audience}, _TEST_KEY, algorithm='HS256')
     with pytest.raises(
         RuntimeError,
-        match='audience does not match the vault URL',
+        match='Azure workload identity authentication failed',
     ):
         azure_kv.azure_keyvault_oidc_backend(
             url='https://example.vault.azure.net',
@@ -384,16 +385,24 @@ def test_azure_oidc_rejects_wrong_audience(
             workload_identity_token=assertion,
             secret_field='example',
         )
-    assert not azure_service.calls
+    token_request = next(
+        request
+        for request in azure_service.calls
+        if request[0].upper() == 'POST'
+    )
+    token_payload = token_request[2]['data']
+    assert isinstance(token_payload, dict)
+    assert token_payload['client_assertion'] == assertion
 
 
-def test_azure_oidc_rejects_invalid_assertion(
+def test_azure_oidc_handles_invalid_assertion(
     azure_service: _AzureService,
 ) -> None:
-    """Reject malformed JWTs before contacting either Azure service."""
+    """Surface a simulated Entra rejection of a malformed assertion."""
+    azure_service.token_status = _HTTP_BAD_REQUEST
     with pytest.raises(
         RuntimeError,
-        match='workload identity token is invalid',
+        match='Azure workload identity authentication failed',
     ):
         azure_kv.azure_keyvault_oidc_backend(
             url='https://example.vault.azure.net',
@@ -402,13 +411,20 @@ def test_azure_oidc_rejects_invalid_assertion(
             workload_identity_token='malformed-assertion',
             secret_field='example',
         )
-    assert not azure_service.calls
+    token_request = next(
+        request
+        for request in azure_service.calls
+        if request[0].upper() == 'POST'
+    )
+    token_payload = token_request[2]['data']
+    assert isinstance(token_payload, dict)
+    assert token_payload['client_assertion'] == 'malformed-assertion'
 
 
 def test_azure_oidc_accepts_single_audience_list(
     azure_service: _AzureService,
 ) -> None:
-    """Accept a JWT with a single matching audience encoded as a list."""
+    """Retrieve a secret when the assertion has a single-item audience list."""
     assertion = jwt.encode(
         {'aud': ['https://example.vault.azure.net']},
         _TEST_KEY,
