@@ -1,3 +1,5 @@
 # Change log
 
-*A change log stub.*
+## Unreleased
+
+- Added OIDC authentication for Azure Key Vault secret lookups.
