@@ -748,3 +748,23 @@ def test_revoke_without_cacert_default_verify(
     )
 
     assert mock_session.post.call_args.kwargs['verify'] is None
+
+
+def test_login_without_cacert_default_verify(
+    session_class_mock: _unittest_mock.Mock,
+) -> None:
+    """A Vault login without a CA certificate should use default verification."""
+    mock_session = session_class_mock.return_value
+    mock_session.headers = {}
+    mock_session.post.return_value.json.return_value = {
+        'auth': {'client_token': 'test_token'},
+    }
+
+    token = hashivault.method_auth(  # type: ignore[no-untyped-call]
+        url='https://vault.example.com',
+        default_auth_path='jwt',
+        auth_param={'role': 'test_role', 'jwt': 'jwt_token'},
+    )
+
+    assert token == 'test_token'
+    assert mock_session.post.call_args.kwargs['verify'] is None
