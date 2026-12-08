@@ -6,10 +6,11 @@ coverage-enable-subprocess
 cryptography  # used by `tests/github_app_test.py`
 hypothesis
 Jinja2
-PyJWT  # used by `tests/github_app_test.py`
+PyJWT  # used by `tests/github_app_test.py` and `tests/azure_kv_test.py`
 pytest
 pytest-cov
 pytest-mock
 pytest-responses
 pytest-subtests  # allows marking bits of test functions as subtests
 pytest-xdist
+urllib3  # used by `tests/azure_kv_test.py`
