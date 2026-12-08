@@ -106,7 +106,7 @@ def conjur_backend(**kwargs):
 
     with _fs.CertFiles(certificate=cacert) as cert:
         # https://www.conjur.org/api.html#authentication-authenticate-post
-        auth_kwargs['verify'] = str(cert)
+        auth_kwargs['verify'] = _fs.as_requests_path(cert)
         try:
             resp = requests.post(  # noqa: S113; FIXME: add a reasonable timeout
                 urljoin(
@@ -172,7 +172,7 @@ def conjur_backend(**kwargs):
         path_conjurcloud = '?'.join([path_conjurcloud, ver])
 
     with _fs.CertFiles(certificate=cacert) as cert:
-        lookup_kwargs['verify'] = str(cert)
+        lookup_kwargs['verify'] = _fs.as_requests_path(cert)
         try:
             resp = requests.get(path, timeout=30, **lookup_kwargs)
             resp.raise_for_status()

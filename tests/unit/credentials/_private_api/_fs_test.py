@@ -29,3 +29,15 @@ def test_cert_files_without_cert() -> None:
     """No file should be written without a certificate."""
     with _fs.CertFiles(certificate=None) as cert_path:
         assert cert_path is None
+
+
+def test_as_requests_path_without_cert() -> None:
+    """A missing certificate should reach ``requests`` as ``None``."""
+    with _fs.CertFiles(certificate=None) as cert_path:
+        assert _fs.as_requests_path(cert_path) is None
+
+
+def test_as_requests_path_with_cert() -> None:
+    """A written certificate should reach ``requests`` as a string path."""
+    with _fs.CertFiles(certificate='CERT') as cert_path:
+        assert _fs.as_requests_path(cert_path) == str(cert_path)

@@ -728,3 +728,23 @@ def test_credential_plugin_description_default() -> None:
         backend=None,
     )
     assert plugin.plugin_description == ''
+
+
+def test_revoke_without_cacert_default_verify(
+    session_class_mock: _unittest_mock.Mock,
+) -> None:
+    """Without a CA certificate, ``requests`` should verify with its defaults.
+
+    Passing ``verify='None'`` makes ``requests`` look for a CA bundle file
+    named ``None`` and fail before any connection is made.
+    """
+    mock_session = session_class_mock.return_value
+    mock_session.headers = {}
+
+    hashivault._revoke_self_token(
+        vault_token='test_token',
+        url='https://vault.example.com',
+        namespace='',
+    )
+
+    assert mock_session.post.call_args.kwargs['verify'] is None
