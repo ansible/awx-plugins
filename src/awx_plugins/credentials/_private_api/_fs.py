@@ -47,7 +47,10 @@ def _store_self_cleaned_tmp_files(
 CertFiles = _store_self_cleaned_tmp_files
 
 
-def as_requests_path(cert_path: _pth.Path | None, /) -> str | None:
+def as_trust_store_location_for_requests(
+    cert_path: _pth.Path | None,
+    /,
+) -> str | None:
     """Turn a path yielded by :func:`CertFiles` into a ``requests`` argument.
 
     ``requests`` only treats a :class:`str` as a CA bundle or client
