@@ -210,6 +210,9 @@ repos:
     - azure-identity  # needed by credentials.azure_kv
     - azure-keyvault  # needed by credentials.azure_kv
     - boto3-stubs  # needed by credentials.awx_secretsmanager
+    - google-auth >= 2.29.0  # needed by credentials.gcp_secretmanager_oidc
+    - >-  # needed by credentials.gcp_secretmanager_oidc
+      google-cloud-secret-manager >= 2.24.0
     - hypothesis
     - lxml  # dep of `--txt-report`, `--cobertura-xml-report` & `--html-report`
     - msrestazure  # needed by credentials.azure_kv
@@ -245,6 +248,9 @@ repos:
     - azure-identity  # needed by credentials.azure_kv
     - azure-keyvault  # needed by credentials.azure_kv
     - boto3-stubs  # needed by credentials.awx_secretsmanager
+    - google-auth >= 2.29.0  # needed by credentials.gcp_secretmanager_oidc
+    - >-  # needed by credentials.gcp_secretmanager_oidc
+      google-cloud-secret-manager >= 2.24.0
     - hypothesis
     - lxml  # dep of `--txt-report`, `--cobertura-xml-report` & `--html-report`
     - msrestazure  # needed by credentials.azure_kv
@@ -280,6 +286,9 @@ repos:
     - azure-identity  # needed by credentials.azure_kv
     - azure-keyvault  # needed by credentials.azure_kv
     - boto3-stubs  # needed by credentials.awx_secretsmanager
+    - google-auth >= 2.29.0  # needed by credentials.gcp_secretmanager_oidc
+    - >-  # needed by credentials.gcp_secretmanager_oidc
+      google-cloud-secret-manager >= 2.24.0
     - hypothesis
     - lxml  # dep of `--txt-report`, `--cobertura-xml-report` & `--html-report`
     - msrestazure  # needed by credentials.azure_kv
@@ -315,6 +324,9 @@ repos:
     - azure-identity  # needed by credentials.azure_kv
     - azure-keyvault  # needed by credentials.azure_kv
     - boto3-stubs  # needed by credentials.awx_secretsmanager
+    - google-auth >= 2.29.0  # needed by credentials.gcp_secretmanager_oidc
+    - >-  # needed by credentials.gcp_secretmanager_oidc
+      google-cloud-secret-manager >= 2.24.0
     - hypothesis
     - lxml  # dep of `--txt-report`, `--cobertura-xml-report` & `--html-report`
     - msrestazure  # needed by credentials.azure_kv
@@ -350,6 +362,9 @@ repos:
     - azure-identity  # needed by credentials.azure_kv
     - azure-keyvault  # needed by credentials.azure_kv
     - boto3-stubs  # needed by credentials.awx_secretsmanager
+    - google-auth >= 2.29.0  # needed by credentials.gcp_secretmanager_oidc
+    - >-  # needed by credentials.gcp_secretmanager_oidc
+      google-cloud-secret-manager >= 2.24.0
     - hypothesis
     - lxml  # dep of `--txt-report`, `--cobertura-xml-report` & `--html-report`
     - msrestazure  # needed by credentials.azure_kv
@@ -388,6 +403,9 @@ repos:
     - azure-keyvault  # needed by credentials.azure_kv
     - boto3  # needed by credentials.awx_secretsmanager
     - covdefaults  # needed by pylint-pytest due to pytest-cov loading coverage
+    - google-auth  # needed by credentials.gcp_secretmanager_oidc
+    - >-  # needed by credentials.gcp_secretmanager_oidc
+      google-cloud-secret-manager
     - hypothesis  # needed by pylint-pytest due to pytest-cov loading coverage
     - msrestazure  # needed by credentials.azure_kv
     - PyGithub  # needed by credentials.github_app

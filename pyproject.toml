@@ -190,6 +190,12 @@ credentials-aws-secretsmanager-credential = [
   "awx_plugins.interfaces",
   "boto3",
 ]
+credentials-gcp-secretmanager-oidc = [
+  "awx_plugins.interfaces",
+  "google-auth >= 2.29.0",  # minimum possible with py3.11+
+  "google-cloud-secret-manager >= 2.24.0",  # minimum possible with py311+
+  "google-api-core < 2.28.0",  # to remain compatible with opentelemetry-api
+]
 inventory-azure-rm = [
   "awx_plugins.interfaces",
   "PyYAML",
