@@ -223,6 +223,7 @@ repos:
     - pytest-subtests
     - python-dsv-sdk >= 1.0.4  # needed by credentials.thycotic_dsv
     - python-tss-sdk >= 1.2.1  # needed by credentials.thycotic_tss
+    - responses  # needed by tests.gcp_secretmanager_oidc_test
     - tox  # needed by `toxfile.py`
     - types-PyYAML  # needed by credentials.injectors, inventory.plugins
     # The following dependency is used in `credentials.aim`,
@@ -261,6 +262,7 @@ repos:
     - pytest-subtests
     - python-dsv-sdk >= 1.0.4  # needed by credentials.thycotic_dsv
     - python-tss-sdk >= 1.2.1  # needed by credentials.thycotic_tss
+    - responses  # needed by tests.gcp_secretmanager_oidc_test
     - tox  # needed by `toxfile.py`
     - types-PyYAML  # needed by credentials.injectors, inventory.plugins
     # The following dependency is used in `credentials.aim`,
@@ -299,6 +301,7 @@ repos:
     - pytest-subtests
     - python-dsv-sdk >= 1.0.4  # needed by credentials.thycotic_dsv
     - python-tss-sdk >= 1.2.1  # needed by credentials.thycotic_tss
+    - responses  # needed by tests.gcp_secretmanager_oidc_test
     - tox  # needed by `toxfile.py`
     - types-PyYAML  # needed by credentials.injectors, inventory.plugins
     # The following dependency is used in `credentials.aim`,
@@ -337,6 +340,7 @@ repos:
     - pytest-subtests
     - python-dsv-sdk >= 1.0.4  # needed by credentials.thycotic_dsv
     - python-tss-sdk >= 1.2.1  # needed by credentials.thycotic_tss
+    - responses  # needed by tests.gcp_secretmanager_oidc_test
     - tox  # needed by `toxfile.py`
     - types-PyYAML  # needed by credentials.injectors, inventory.plugins
     # The following dependency is used in `credentials.aim`,
@@ -375,6 +379,7 @@ repos:
     - pytest-subtests
     - python-dsv-sdk >= 1.0.4  # needed by credentials.thycotic_dsv
     - python-tss-sdk >= 1.2.1  # needed by credentials.thycotic_tss
+    - responses  # needed by tests.gcp_secretmanager_oidc_test
     - tox  # needed by `toxfile.py`
     - types-PyYAML  # needed by credentials.injectors, inventory.plugins
     # The following dependency is used in `credentials.aim`,
@@ -417,6 +422,7 @@ repos:
     - pytest-xdist  # needed by pylint-pytest since it picks up pytest's args
     - python-dsv-sdk  # needed by credentials.dsv, credentials.thycotic_dsv
     - PyYAML  # needed by credentials.injectors, inventory.plugins
+    - responses  # needed by tests.gcp_secretmanager_oidc_test
     - Sphinx  # needed by the Sphinx extension stub
     - tox  # needed by `toxfile.py`
     # FIXME: drop the pytest constraint once `pylint-pytest` supports v9.2+

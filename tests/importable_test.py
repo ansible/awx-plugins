@@ -80,6 +80,14 @@ credential_plugins = (
         'aws_secretsmanager_credential',
         'awx_plugins.credentials.aws_secretsmanager:aws_secretmanager_plugin',
     ),
+    EntryPointParam(
+        'awx_plugins.credentials',
+        'gcp-secretmanager-oidc',
+        (
+            'awx_plugins.credentials.gcp_secretmanager_oidc:'
+            'gcp_secretmanager_oidc_plugin'
+        ),
+    ),
 )
 
 
