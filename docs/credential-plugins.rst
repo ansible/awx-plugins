@@ -215,3 +215,108 @@ The token exchange follows the `STS token exchange reference`_.
 .. _`Configure Workload Identity Federation with OIDC`: https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-other-providers
 .. _`Workload Identity Federation best practices`: https://docs.cloud.google.com/iam/docs/best-practices-for-using-workload-identity-federation
 .. _`STS token exchange reference`: https://docs.cloud.google.com/iam/docs/reference/sts/rest/v1/TopLevel/token
+
+
+Google Cloud Secret Manager setup
+---------------------------------
+
+This lookup fetches a secret from Google Cloud Secret Manager using the
+contents of a Google Cloud service account JSON key stored in the
+credential. No workload identity federation is needed: each lookup signs
+a short-lived JWT with the key and uses it for a single read of one
+secret version.
+
+.. note::
+
+    A service account key is a long-lived credential. Google recommends
+    avoiding downloadable keys: wherever your Ansible Automation Platform
+    deployment supports the workload identity feature, prefer the
+    **Google Cloud Secret Manager Lookup (OIDC)** credential type
+    described above. If you use this lookup, dedicate one service
+    account to it, grant it the least privilege needed, and rotate its
+    keys. This credential type is available on Ansible Automation
+    Platform deployments; upstream AWX does not load it.
+
+Google Cloud setup
+~~~~~~~~~~~~~~~~~~
+
+1. Enable the Secret Manager API on the project holding the secrets.
+   See the `Secret Manager overview`_.
+
+2. Create a dedicated service account in that project. Keep it
+   single-purpose, do not reuse its keys across systems, and follow
+   `Service account best practices`_.
+
+3. Grant the service account the ``roles/secretmanager.secretAccessor``
+   role on the secrets it should read.
+
+4. Create a JSON key for the service account:
+
+   .. code-block:: console
+
+       $ gcloud iam service-accounts keys create KEY_FILE.json \
+           --iam-account=SA_EMAIL \
+           --key-file-type=json
+
+   The key file is a long-lived credential: keep it out of version
+   control, and rotate or delete it when it is no longer needed. See
+   `Create and delete service account keys`_.
+
+Ansible Automation Platform setup
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+1. Create an external credential with the credential type
+   **Google Cloud Secret Manager Lookup** and fill its fields:
+
+   - **Service Account JSON Key**: the full contents of the JSON key
+     file, pasted unchanged. The value is stored encrypted.
+   - **Secret Manager Project**: the project ID or project number
+     holding the secrets to look up.
+
+2. In the target credential, link the input fields to the external
+   credential with the |key| button, following
+   :ref:`steps 3 through 8 <ag_credential_plugins_link_step>` of the
+   procedure above, and provide the metadata:
+
+   - **Secret Name** (required): the secret ID under the project.
+   - **Secret Version** (optional): a version number, a version
+     alias, or ``latest``, which is the default when left empty.
+
+Operational notes
+~~~~~~~~~~~~~~~~~
+
+- The controller must reach ``oauth2.googleapis.com`` and
+  ``secretmanager.googleapis.com`` over HTTPS. The lookup uses the
+  ``requests`` HTTP library, so the usual proxy and CA-bundle settings
+  apply.
+- At each lookup, the key is validated against Google's OAuth token
+  endpoint by exchanging a JWT bearer assertion for a short-lived
+  access token, before the secret is read. A deleted or disabled key
+  fails at this step with a clear message.
+- Each lookup makes two Google API calls (one token exchange and one
+  secret read), so a job with N linked secret fields makes 2N calls.
+- The lookup reports failures with fixed, sanitized messages that do
+  not echo Google responses or the key.
+
+Troubleshooting
+~~~~~~~~~~~~~~~
+
+- **Invalid field value** messages: the value does not match the form
+  the field's help text shows. Paste the whole JSON key file, check
+  the project ID or number, and use the secret ID, not the secret's
+  full resource name.
+- **Could not obtain a Google access token**: Google rejected the key
+  or the exchange. Check that the key belongs to an active service
+  account, that it has not been deleted or disabled, that the
+  controller clock is correct, and that the controller can reach
+  ``oauth2.googleapis.com``.
+- **Could not access the secret**: the secret or the requested version
+  does not exist in the configured project, the service account lacks
+  the ``roles/secretmanager.secretAccessor`` role, or the controller
+  cannot reach ``secretmanager.googleapis.com``.
+- **The secret payload is not valid UTF-8 text**: binary payloads are
+  not supported; move binary data to another secret.
+
+.. _`Secret Manager overview`: https://docs.cloud.google.com/secret-manager/docs/overview
+.. _`Service account best practices`: https://docs.cloud.google.com/iam/docs/best-practices-service-accounts
+.. _`Create and delete service account keys`: https://docs.cloud.google.com/iam/docs/keys-create-delete
