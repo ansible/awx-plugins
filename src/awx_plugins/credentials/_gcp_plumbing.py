@@ -1,14 +1,17 @@
 """GCP Secret Manager plumbing shared by the credential plugins.
 
-Kept beside ``gcp_secretmanager_oidc.py`` instead of inside it: as one
-file, the pair would exceed this repo's ``wemake-python-styleguide`` caps
-for a module (7 functions and classes, 12 imports), and the
+Kept beside the two Secret Manager plugin modules instead of inside
+either of them: as one file, a plugin and its plumbing would exceed
+this repo's ``wemake-python-styleguide`` caps for a module (7
+functions and classes, 12 imports), and the
 ``gettext_noop`` alias ``_`` would clash with the ``_`` loop dummy of
 the retry loop below (``pyflakes`` ``F402``, ``wemake`` ``WPS122``). Hence
 only credential-agnostic code lives here (the input ``validators``
 and the Secret Manager fetch), while the translated schema entries
-stay in the OIDC module. A sibling rather than ``_private_api``, because
-nothing here is shared across plugins.
+stay in each plugin module. A sibling rather than ``_private_api``, so
+that only the Google plugins depend on it: that package is for
+utilities the core developers bless for every plugin, and this
+plumbing is deliberately specific to the Google plugins.
 """
 
 from __future__ import annotations
@@ -202,8 +205,8 @@ def access_secret(
         raise RuntimeError(
             'Could not access the secret in Google Secret Manager. Make '
             'sure the secret and the requested version exist in the '
-            'project, the impersonated service account has the Secret '
-            'Manager Secret Accessor role, and the controller can reach '
+            'project, the service account has the Secret Manager '
+            'Secret Accessor role, and the controller can reach '
             'secretmanager.googleapis.com.',
         ) from None
     try:

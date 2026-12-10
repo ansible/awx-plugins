@@ -81,6 +81,7 @@ thycotic_dsv = "awx_plugins.credentials.dsv:dsv_plugin"
 thycotic_tss = "awx_plugins.credentials.tss:tss_plugin"
 aws_secretsmanager_credential = "awx_plugins.credentials.aws_secretsmanager:aws_secretmanager_plugin"
 github_app_lookup = "awx_plugins.credentials.github_app:github_app_lookup"
+gcp-secretmanager = "awx_plugins.credentials.gcp_secretmanager:gcp_secretmanager_plugin"
 gcp-secretmanager-oidc = "awx_plugins.credentials.gcp_secretmanager_oidc:gcp_secretmanager_oidc_plugin"
 
 [project.entry-points."awx_plugins.managed_credentials"] # new entry points group name
