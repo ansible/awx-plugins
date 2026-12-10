@@ -255,6 +255,10 @@ nitpick_ignore = [
         'py:class',
         'google.auth.identity_pool.SubjectTokenSupplier',
     ),
+    (  # google-auth, see above:
+        'py:class',
+        'google.oauth2.service_account.Credentials',
+    ),
     # END - google-auth types that have no intersphinx mapping
     ('py:class', '_PT'),  # generic ParamSpec type variable
     ('py:class', '_contextvars.ContextVar'),  # unresolved context var type
