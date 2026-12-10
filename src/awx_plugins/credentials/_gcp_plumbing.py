@@ -169,12 +169,16 @@ def access_secret(
     )
     # NOTE: `credentials.refresh()` is unannotated upstream in google-auth
     # NOTE: 2.63.4; drop the ignore once it is annotated there.
+    # NOTE: `TypeError` in the tuple below covers a 200 response with a
+    # NOTE: non-JSON body from the OAuth token endpoint: google-auth
+    # NOTE: 2.63.4 `jwt_grant` catches only `KeyError` there; drop it
+    # NOTE: once google-auth maps that case itself.
     try:
         _call_with_retries(
             lambda: credentials.refresh(request),  # type: ignore[no-untyped-call]
             _REFRESH_TRANSIENT_ERRORS,
         )
-    except (_auth_exc.GoogleAuthError, ValueError):
+    except (_auth_exc.GoogleAuthError, ValueError, TypeError):
         raise RuntimeError(
             f'Could not obtain a Google access token. {refresh_failure_hint}',
         ) from None
