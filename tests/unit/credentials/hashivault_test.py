@@ -1,6 +1,7 @@
 # pylint: disable=protected-access  # tests access private methods legitimately
 """Tests for HashiCorp Vault credential plugins."""
 
+import http as _http
 import typing as _t
 
 # NOTE: The forbidden import here is only used for typing, which warrants
@@ -10,6 +11,8 @@ from unittest import mock as _unittest_mock  # noqa: TID251 -- forbidden import
 
 import pytest
 from pytest_mock import MockerFixture
+
+from responses import RequestsMock, matchers
 
 from awx_plugins.credentials import hashivault
 from awx_plugins.credentials._private_api import _types
@@ -730,41 +733,46 @@ def test_credential_plugin_description_default() -> None:
     assert plugin.plugin_description == ''
 
 
-def test_revoke_without_cacert_default_verify(
-    session_class_mock: _unittest_mock.Mock,
+def test_oidc_kv_without_cacert_default_verify(
+    monkeypatch: pytest.MonkeyPatch,
+    responses: RequestsMock,
 ) -> None:
     """Without a CA certificate, ``requests`` should verify with its defaults.
 
+    This covers the login, the secret lookup and the token revocation.
     Passing ``verify='None'`` makes ``requests`` look for a CA bundle file
     named ``None`` and fail before any connection is made.
     """
-    mock_session = session_class_mock.return_value
-    mock_session.headers = {}
-
-    hashivault._revoke_self_token(
-        vault_token='test_token',
-        url='https://vault.example.com',
-        namespace='',
+    monkeypatch.delenv('REQUESTS_CA_BUNDLE', raising=False)
+    monkeypatch.delenv('CURL_CA_BUNDLE', raising=False)
+    default_verify = matchers.request_kwargs_matcher({'verify': True})
+    responses.post(
+        'https://vault.example.com/v1/auth/jwt/login',
+        json={'auth': {'client_token': 'vault-token'}},
+        match=(default_verify,),
     )
-
-    assert mock_session.post.call_args.kwargs['verify'] is None
-
-
-def test_login_without_cacert_default_verify(
-    session_class_mock: _unittest_mock.Mock,
-) -> None:
-    """A Vault login without a CA certificate should use default verification."""
-    mock_session = session_class_mock.return_value
-    mock_session.headers = {}
-    mock_session.post.return_value.json.return_value = {
-        'auth': {'client_token': 'test_token'},
+    responses.get(
+        'https://vault.example.com/v1/kv/example',
+        json={'data': {'password': 'secret'}},
+        match=(default_verify,),
+    )
+    responses.post(
+        'https://vault.example.com/v1/auth/token/revoke-self',
+        status=_http.HTTPStatus.NO_CONTENT,
+        match=(default_verify,),
+    )
+    oidc_login_kwargs = {
+        'default_auth_path': 'jwt',
+        'jwt_role': 'role',
+        'workload_identity_token': 'workload-jwt',
     }
 
-    token = hashivault.method_auth(  # type: ignore[no-untyped-call]
+    secret = hashivault.kv_backend(
         url='https://vault.example.com',
-        default_auth_path='jwt',
-        auth_param={'role': 'test_role', 'jwt': 'jwt_token'},
+        api_version='v1',
+        secret_path='kv/example',
+        secret_key='password',
+        **oidc_login_kwargs,
     )
 
-    assert token == 'test_token'
-    assert mock_session.post.call_args.kwargs['verify'] is None
+    assert secret == 'secret'
