@@ -216,10 +216,10 @@ repos:
     - PyGithub  # needed by credentials.github_app
     - pytest
     - pytest-mock
+    - pytest-responses
     - pytest-subtests
     - python-dsv-sdk >= 1.0.4  # needed by credentials.thycotic_dsv
     - python-tss-sdk >= 1.2.1  # needed by credentials.thycotic_tss
-    - responses
     - tox  # needed by `toxfile.py`
     - types-PyYAML  # needed by credentials.injectors, inventory.plugins
     # The following dependency is used in `credentials.aim`,
@@ -251,10 +251,10 @@ repos:
     - PyGithub  # needed by credentials.github_app
     - pytest
     - pytest-mock
+    - pytest-responses
     - pytest-subtests
     - python-dsv-sdk >= 1.0.4  # needed by credentials.thycotic_dsv
     - python-tss-sdk >= 1.2.1  # needed by credentials.thycotic_tss
-    - responses
     - tox  # needed by `toxfile.py`
     - types-PyYAML  # needed by credentials.injectors, inventory.plugins
     # The following dependency is used in `credentials.aim`,
@@ -286,10 +286,10 @@ repos:
     - PyGithub  # needed by credentials.github_app
     - pytest
     - pytest-mock
+    - pytest-responses
     - pytest-subtests
     - python-dsv-sdk >= 1.0.4  # needed by credentials.thycotic_dsv
     - python-tss-sdk >= 1.2.1  # needed by credentials.thycotic_tss
-    - responses
     - tox  # needed by `toxfile.py`
     - types-PyYAML  # needed by credentials.injectors, inventory.plugins
     # The following dependency is used in `credentials.aim`,
@@ -321,10 +321,10 @@ repos:
     - PyGithub  # needed by credentials.github_app
     - pytest
     - pytest-mock
+    - pytest-responses
     - pytest-subtests
     - python-dsv-sdk >= 1.0.4  # needed by credentials.thycotic_dsv
     - python-tss-sdk >= 1.2.1  # needed by credentials.thycotic_tss
-    - responses
     - tox  # needed by `toxfile.py`
     - types-PyYAML  # needed by credentials.injectors, inventory.plugins
     # The following dependency is used in `credentials.aim`,
@@ -356,10 +356,10 @@ repos:
     - PyGithub  # needed by credentials.github_app
     - pytest
     - pytest-mock
+    - pytest-responses
     - pytest-subtests
     - python-dsv-sdk >= 1.0.4  # needed by credentials.thycotic_dsv
     - python-tss-sdk >= 1.2.1  # needed by credentials.thycotic_tss
-    - responses
     - tox  # needed by `toxfile.py`
     - types-PyYAML  # needed by credentials.injectors, inventory.plugins
     # The following dependency is used in `credentials.aim`,
