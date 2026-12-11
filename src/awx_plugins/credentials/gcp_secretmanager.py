@@ -166,17 +166,9 @@ def gcp_secretmanager_backend(**kwargs: str) -> str:
     credentials = _build_credentials(
         _load_service_account_info(kwargs.get('service_account_json')),
     )
-    return _gcp_plumbing.access_secret(
+    return _gcp_plumbing.fetch_secret(
         credentials=credentials,
-        project=_gcp_plumbing.validate_secret_project(
-            kwargs.get('secret_project'),
-        ),
-        secret_name=_gcp_plumbing.validate_secret_name(
-            kwargs.get('secret_name'),
-        ),
-        secret_version=_gcp_plumbing.validate_secret_version(
-            kwargs.get('secret_version') or 'latest',
-        ),
+        inputs=kwargs,
         refresh_failure_hint=_REFRESH_FAILURE_HINT,
     )
 

@@ -19,6 +19,7 @@ from __future__ import annotations
 import contextlib as _ctx
 import functools as _functools
 import re
+import time
 import typing as _t
 
 from google.api_core import exceptions as _api_exc
@@ -42,6 +43,7 @@ _SECRET_VERSION_PATTERN = re.compile(
 )
 _REQUEST_TIMEOUT_SECONDS = 5
 _MAX_ATTEMPTS = 4
+_RETRY_DELAY_SECONDS = 0.5
 
 _RT = _t.TypeVar('_RT')
 
@@ -55,6 +57,49 @@ _FETCH_TRANSIENT_ERRORS: tuple[type[Exception], ...] = (
     _api_exc.GatewayTimeout,
     _req_exc.ConnectionError,
     _req_exc.Timeout,
+)
+
+_ExceptionTypes = tuple[type[Exception], ...]
+_FailureHints = tuple[tuple[_ExceptionTypes, str], ...]
+
+_REFRESH_FAILURE_PREFIX = 'Could not obtain a Google access token.'
+_REFRESH_FAILURE_HINTS: _FailureHints = (
+    (
+        _REFRESH_TRANSIENT_ERRORS,
+        (
+            'Check that the controller can reach the Google '
+            'authentication endpoints.'
+        ),
+    ),
+)
+_FETCH_FAILURE_PREFIX = 'Could not access the secret in Google Secret Manager.'
+_FETCH_FAILURE_HINTS: _FailureHints = (
+    (
+        (_api_exc.NotFound,),
+        'Make sure the project, the secret and the requested version exist.',
+    ),
+    (
+        (_api_exc.Forbidden,),
+        (
+            'Make sure the service account has the Secret Manager Secret '
+            'Accessor role on the secret, and that the Secret Manager API '
+            'is enabled in the project.'
+        ),
+    ),
+    (
+        (_api_exc.BadRequest,),
+        'Make sure the requested version is enabled and not destroyed.',
+    ),
+    (
+        _FETCH_TRANSIENT_ERRORS,
+        'Make sure the controller can reach secretmanager.googleapis.com.',
+    ),
+)
+_FETCH_FAILURE_FALLBACK_HINT = (
+    'Make sure the secret and the requested version exist in the '
+    'project, the service account has the Secret Manager Secret '
+    'Accessor role, and the controller can reach '
+    'secretmanager.googleapis.com.'
 )
 
 
@@ -121,9 +166,10 @@ def _call_with_retries(
 ) -> _RT:
     """Call ``call``, retrying transient failures a limited number of times.
 
-    Up to ``_MAX_ATTEMPTS`` attempts are made, without waiting between
-    them. A non-transient failure propagates to the caller on the first
-    attempt, and so does the failure of the last one.
+    Up to ``_MAX_ATTEMPTS`` attempts are made, waiting a fixed
+    ``_RETRY_DELAY_SECONDS`` between them. A non-transient failure
+    propagates to the caller on the first attempt, and so does the
+    failure of the last one.
 
     :param call: The zero-argument operation to invoke.
     :param transient: Exception classes whose failure triggers a retry.
@@ -132,7 +178,36 @@ def _call_with_retries(
     for _ in range(_MAX_ATTEMPTS - 1):
         with _ctx.suppress(*transient):
             return call()
+        time.sleep(_RETRY_DELAY_SECONDS)
     return call()
+
+
+def _describe_failure(
+    failure: Exception,
+    *,
+    prefix: str,
+    hints: _FailureHints,
+    fallback: str,
+) -> str:
+    """Build the fixed message for a failure, picked by its type.
+
+    :param failure: The caught exception, only inspected for its type.
+    :param prefix: The fixed opening sentence of the message.
+    :param hints: Pairs of exception classes and the fixed hint that
+        explains them, checked in order.
+    :param fallback: The fixed hint used when no class matches.
+    :returns: The prefix, followed by the first hint whose classes the
+        failure is an instance of, or by the fallback.
+    """
+    hint = next(
+        (
+            failure_hint
+            for failure_types, failure_hint in hints
+            if isinstance(failure, failure_types)
+        ),
+        fallback,
+    )
+    return f'{prefix} {hint}'
 
 
 def access_secret(
@@ -161,7 +236,8 @@ def access_secret(
     :returns: The payload of the accessed secret version, decoded as
         UTF-8 text.
     :raises RuntimeError: When a stage fails or the payload is not
-        valid UTF-8, always with a fixed sanitized message.
+        valid UTF-8, always with a fixed sanitized message picked by
+        the failure type.
     """
     request = _functools.partial(
         _gauth_requests.Request(),
@@ -178,41 +254,47 @@ def access_secret(
             lambda: credentials.refresh(request),  # type: ignore[no-untyped-call]
             _REFRESH_TRANSIENT_ERRORS,
         )
-    except (_auth_exc.GoogleAuthError, ValueError, TypeError):
+    except (_auth_exc.GoogleAuthError, ValueError, TypeError) as refresh_exc:
         raise RuntimeError(
-            f'Could not obtain a Google access token. {refresh_failure_hint}',
+            _describe_failure(
+                refresh_exc,
+                prefix=_REFRESH_FAILURE_PREFIX,
+                hints=_REFRESH_FAILURE_HINTS,
+                fallback=refresh_failure_hint,
+            ),
         ) from None
 
-    client = _secretmanager.SecretManagerServiceClient(
+    with _secretmanager.SecretManagerServiceClient(
         credentials=credentials,
         transport='rest',
-    )
-    secret_resource_name = client.secret_version_path(
-        project,
-        secret_name,
-        secret_version,
-    )
-    try:
-        response = _call_with_retries(
-            lambda: client.access_secret_version(
-                name=secret_resource_name,
-                retry=None,
-                timeout=_REQUEST_TIMEOUT_SECONDS,
-            ),
-            _FETCH_TRANSIENT_ERRORS,
+    ) as client:
+        secret_resource_name = client.secret_version_path(
+            project,
+            secret_name,
+            secret_version,
         )
-    except (
-        _api_exc.GoogleAPIError,
-        _auth_exc.GoogleAuthError,
-        _req_exc.RequestException,
-    ):
-        raise RuntimeError(
-            'Could not access the secret in Google Secret Manager. Make '
-            'sure the secret and the requested version exist in the '
-            'project, the service account has the Secret Manager '
-            'Secret Accessor role, and the controller can reach '
-            'secretmanager.googleapis.com.',
-        ) from None
+        try:
+            response = _call_with_retries(
+                lambda: client.access_secret_version(
+                    name=secret_resource_name,
+                    retry=None,
+                    timeout=_REQUEST_TIMEOUT_SECONDS,
+                ),
+                _FETCH_TRANSIENT_ERRORS,
+            )
+        except (
+            _api_exc.GoogleAPIError,
+            _auth_exc.GoogleAuthError,
+            _req_exc.RequestException,
+        ) as fetch_exc:
+            raise RuntimeError(
+                _describe_failure(
+                    fetch_exc,
+                    prefix=_FETCH_FAILURE_PREFIX,
+                    hints=_FETCH_FAILURE_HINTS,
+                    fallback=_FETCH_FAILURE_FALLBACK_HINT,
+                ),
+            ) from None
     try:
         return response.payload.data.decode('utf-8')
     except UnicodeDecodeError:
@@ -221,3 +303,31 @@ def access_secret(
             'payloads are supported; keep binary data outside this '
             'credential type.',
         ) from None
+
+
+def fetch_secret(
+    *,
+    credentials: _gauth_credentials.Credentials,
+    inputs: dict[str, str],
+    refresh_failure_hint: str,
+) -> str:
+    """Validate the secret inputs and fetch the secret they select.
+
+    :param credentials: Ready-made ``google-auth`` credentials, passed
+        on to :func:`access_secret`.
+    :param inputs: The stored input and metadata values the controller
+        passed to the plugin backend.
+    :param refresh_failure_hint: A short fixed hint, passed on to
+        :func:`access_secret`.
+    :returns: The payload of the accessed secret version, decoded as
+        UTF-8 text.
+    """
+    return access_secret(
+        credentials=credentials,
+        project=validate_secret_project(inputs.get('secret_project')),
+        secret_name=validate_secret_name(inputs.get('secret_name')),
+        secret_version=validate_secret_version(
+            inputs.get('secret_version') or 'latest',
+        ),
+        refresh_failure_hint=refresh_failure_hint,
+    )

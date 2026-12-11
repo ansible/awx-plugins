@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+import time
 import typing as _t
 from urllib.parse import parse_qs
 
@@ -16,6 +17,7 @@ from cryptography.hazmat.primitives.serialization import (
     NoEncryption,
     PrivateFormat,
 )
+from google.cloud import secretmanager
 
 from awx_plugins.credentials import gcp_secretmanager
 
@@ -40,6 +42,34 @@ _EXPECTED_TOKEN_FAILURE_MESSAGE = (
     'nor disabled, that the controller clock is correct, and that the '
     'controller can reach oauth2.googleapis.com.'
 )
+_EXPECTED_TOKEN_UNREACHABLE_MESSAGE = (
+    'Could not obtain a Google access token. '
+    'Check that the controller can reach the Google authentication '
+    'endpoints.'
+)
+_ACCESS_FAILURE_PREFIX = (
+    'Could not access the secret in Google Secret Manager. '
+)
+_EXPECTED_ACCESS_NOT_FOUND_MESSAGE = (
+    f'{_ACCESS_FAILURE_PREFIX}'
+    'Make sure the project, the secret and the requested version exist.'
+)
+_EXPECTED_ACCESS_FORBIDDEN_MESSAGE = (
+    f'{_ACCESS_FAILURE_PREFIX}'
+    'Make sure the service account has the Secret Manager Secret '
+    'Accessor role on the secret, and that the Secret Manager API is '
+    'enabled in the project.'
+)
+_EXPECTED_ACCESS_BAD_REQUEST_MESSAGE = (
+    f'{_ACCESS_FAILURE_PREFIX}'
+    'Make sure the requested version is enabled and not destroyed.'
+)
+_EXPECTED_ACCESS_UNREACHABLE_MESSAGE = (
+    f'{_ACCESS_FAILURE_PREFIX}'
+    'Make sure the controller can reach secretmanager.googleapis.com.'
+)
+# The plumbing waits a fixed half second between two attempts.
+_EXPECTED_RETRY_DELAY_SECONDS = 0.5
 # Google's docs cap the JWT-bearer assertion lifetime at one hour.
 _ASSERTION_MAX_LIFETIME_SECONDS = 3600
 # The plumbing retries three times, four attempts per stage.
@@ -671,6 +701,7 @@ def test_backend_token_transport_error_sanitized(
         match=r'^Could not obtain a Google access token\.',
     ) as caught:
         _run_backend()
+    assert str(caught.value) == _EXPECTED_TOKEN_UNREACHABLE_MESSAGE
     _assert_sanitized(caught, forbidden=_ALL_ECHOES)
     assert _count_calls(responses, _TOKEN_URL) == _EXPECTED_RETRY_ATTEMPTS
 
@@ -736,6 +767,7 @@ def test_backend_access_transport_error_sanitized(
         match=r'^Could not access the secret in Google Secret Manager\.',
     ) as caught:
         _run_backend()
+    assert str(caught.value) == _EXPECTED_ACCESS_UNREACHABLE_MESSAGE
     _assert_sanitized(caught, forbidden=_ALL_ECHOES)
     assert _count_calls(responses, ':access') == _EXPECTED_RETRY_ATTEMPTS
 
@@ -762,3 +794,101 @@ def test_backend_non_utf8_payload_maps_sanitized(
     ) as caught:
         _run_backend()
     _assert_sanitized(caught, forbidden=_ALL_ECHOES)
+
+
+@pytest.mark.parametrize(
+    ('status', 'expected_message'),
+    (
+        pytest.param(
+            _HTTP_NOT_FOUND,
+            _EXPECTED_ACCESS_NOT_FOUND_MESSAGE,
+            id='404',
+        ),
+        pytest.param(
+            _HTTP_FORBIDDEN,
+            _EXPECTED_ACCESS_FORBIDDEN_MESSAGE,
+            id='403',
+        ),
+        pytest.param(
+            _HTTP_BAD_REQUEST,
+            _EXPECTED_ACCESS_BAD_REQUEST_MESSAGE,
+            id='400',
+        ),
+    ),
+)
+def test_backend_access_http_errors_hint(
+    responses: _responses.RequestsMock,
+    status: int,
+    expected_message: str,
+) -> None:
+    """Verify each Secret Manager rejection gets its own fixed hint."""
+    _add_access_error(responses, status=status)
+    with pytest.raises(
+        RuntimeError,
+        match=r'^Could not access the secret in Google Secret Manager\.',
+    ) as caught:
+        _run_backend()
+    assert str(caught.value) == expected_message
+
+
+def test_backend_retries_wait_fixed_delay(
+    responses: _responses.RequestsMock,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify every retry waits the same fixed delay, without backoff."""
+    recorded_delays: list[float] = []
+    monkeypatch.setattr(time, 'sleep', recorded_delays.append)
+    responses.add(
+        _responses.POST,
+        _TOKEN_URL,
+        body=_responses.ConnectionError(),
+    )
+    with pytest.raises(
+        RuntimeError,
+        match=r'^Could not obtain a Google access token\.',
+    ):
+        _run_backend()
+    assert len(recorded_delays) == _EXPECTED_RETRY_ATTEMPTS - 1
+    assert set(recorded_delays) == {_EXPECTED_RETRY_DELAY_SECONDS}
+
+
+@pytest.fixture
+def closed_transports(
+    monkeypatch: pytest.MonkeyPatch,
+) -> list[object]:
+    """Record every Secret Manager REST transport the client closes."""
+    transport_class = (
+        secretmanager.SecretManagerServiceClient.get_transport_class('rest')
+    )
+    recorded_transports: list[object] = []
+
+    def _record_close(transport: object) -> None:
+        """Record the transport the client asks to close."""
+        recorded_transports.append(transport)
+
+    monkeypatch.setattr(transport_class, 'close', _record_close)
+    return recorded_transports
+
+
+def test_backend_closes_transport_on_success(
+    responses: _responses.RequestsMock,
+    closed_transports: list[object],
+) -> None:
+    """Verify a successful read closes the client transport once."""
+    _install_happy_path(responses)
+    _run_backend()
+    assert len(closed_transports) == 1
+
+
+def test_backend_closes_transport_on_failure(
+    responses: _responses.RequestsMock,
+    closed_transports: list[object],
+) -> None:
+    """Verify a failed read still closes the client transport once."""
+    _add_access_error(responses, status=_HTTP_NOT_FOUND)
+    with pytest.raises(
+        RuntimeError,
+        match=r'^Could not access the secret in Google Secret Manager\.',
+    ):
+        _run_backend()
+    assert len(closed_transports) == 1
