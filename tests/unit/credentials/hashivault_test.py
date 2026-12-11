@@ -12,7 +12,7 @@ from unittest import mock as _unittest_mock  # noqa: TID251 -- forbidden import
 import pytest
 from pytest_mock import MockerFixture
 
-from responses import RequestsMock, matchers
+from responses import RequestsMock
 
 from awx_plugins.credentials import hashivault
 from awx_plugins.credentials._private_api import _types
@@ -745,7 +745,9 @@ def test_oidc_kv_without_cacert_default_verify(
     """
     monkeypatch.delenv('REQUESTS_CA_BUNDLE', raising=False)
     monkeypatch.delenv('CURL_CA_BUNDLE', raising=False)
-    default_verify = matchers.request_kwargs_matcher({'verify': True})
+    default_verify = responses.matchers.request_kwargs_matcher(
+        {'verify': True},
+    )
     responses.post(
         'https://vault.example.com/v1/auth/jwt/login',
         json={'auth': {'client_token': 'vault-token'}},

@@ -2,7 +2,7 @@ import pytest
 from pytest_mock import MockerFixture
 
 import requests
-from responses import RequestsMock, matchers
+from responses import RequestsMock
 
 from awx_plugins.credentials import aim, conjur
 
@@ -119,7 +119,9 @@ def test_conjur_without_cacert_default_verify(
     """
     monkeypatch.delenv('REQUESTS_CA_BUNDLE', raising=False)
     monkeypatch.delenv('CURL_CA_BUNDLE', raising=False)
-    default_verify = matchers.request_kwargs_matcher({'verify': True})
+    default_verify = responses.matchers.request_kwargs_matcher(
+        {'verify': True},
+    )
     responses.post(
         'https://conjur.example.com/authn/account/username/authenticate',
         body='token',
@@ -149,7 +151,7 @@ def test_aim_without_client_cert_sends_no_cert(
     responses.get(
         'https://aim.example.com/AIMWebService/api/Accounts',
         json={'Content': 'secret'},
-        match=(matchers.request_kwargs_matcher({'cert': None}),),
+        match=(responses.matchers.request_kwargs_matcher({'cert': None}),),
     )
 
     secret = aim.aim_backend(  # type: ignore[no-untyped-call]
