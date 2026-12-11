@@ -210,9 +210,7 @@ repos:
     - azure-identity  # needed by credentials.azure_kv
     - azure-keyvault  # needed by credentials.azure_kv
     - boto3-stubs  # needed by credentials.awx_secretsmanager
-    - google-auth >= 2.29.0  # needed by credentials.gcp_secretmanager_oidc
-    - >-  # needed by credentials.gcp_secretmanager_oidc
-      google-cloud-secret-manager >= 2.24.0
+    - google-auth >= 2.29.0  # needed by credentials.gcp_secretmanager*
     - hypothesis
     - lxml  # dep of `--txt-report`, `--cobertura-xml-report` & `--html-report`
     - msrestazure  # needed by credentials.azure_kv
@@ -223,7 +221,7 @@ repos:
     - pytest-subtests
     - python-dsv-sdk >= 1.0.4  # needed by credentials.thycotic_dsv
     - python-tss-sdk >= 1.2.1  # needed by credentials.thycotic_tss
-    - responses  # needed by tests.gcp_secretmanager_oidc_test
+    - responses  # needed by tests.gcp_secretmanager*_test
     - tox  # needed by `toxfile.py`
     - types-PyYAML  # needed by credentials.injectors, inventory.plugins
     # The following dependency is used in `credentials.aim`,
@@ -249,9 +247,7 @@ repos:
     - azure-identity  # needed by credentials.azure_kv
     - azure-keyvault  # needed by credentials.azure_kv
     - boto3-stubs  # needed by credentials.awx_secretsmanager
-    - google-auth >= 2.29.0  # needed by credentials.gcp_secretmanager_oidc
-    - >-  # needed by credentials.gcp_secretmanager_oidc
-      google-cloud-secret-manager >= 2.24.0
+    - google-auth >= 2.29.0  # needed by credentials.gcp_secretmanager*
     - hypothesis
     - lxml  # dep of `--txt-report`, `--cobertura-xml-report` & `--html-report`
     - msrestazure  # needed by credentials.azure_kv
@@ -262,7 +258,7 @@ repos:
     - pytest-subtests
     - python-dsv-sdk >= 1.0.4  # needed by credentials.thycotic_dsv
     - python-tss-sdk >= 1.2.1  # needed by credentials.thycotic_tss
-    - responses  # needed by tests.gcp_secretmanager_oidc_test
+    - responses  # needed by tests.gcp_secretmanager*_test
     - tox  # needed by `toxfile.py`
     - types-PyYAML  # needed by credentials.injectors, inventory.plugins
     # The following dependency is used in `credentials.aim`,
@@ -288,9 +284,7 @@ repos:
     - azure-identity  # needed by credentials.azure_kv
     - azure-keyvault  # needed by credentials.azure_kv
     - boto3-stubs  # needed by credentials.awx_secretsmanager
-    - google-auth >= 2.29.0  # needed by credentials.gcp_secretmanager_oidc
-    - >-  # needed by credentials.gcp_secretmanager_oidc
-      google-cloud-secret-manager >= 2.24.0
+    - google-auth >= 2.29.0  # needed by credentials.gcp_secretmanager*
     - hypothesis
     - lxml  # dep of `--txt-report`, `--cobertura-xml-report` & `--html-report`
     - msrestazure  # needed by credentials.azure_kv
@@ -301,7 +295,7 @@ repos:
     - pytest-subtests
     - python-dsv-sdk >= 1.0.4  # needed by credentials.thycotic_dsv
     - python-tss-sdk >= 1.2.1  # needed by credentials.thycotic_tss
-    - responses  # needed by tests.gcp_secretmanager_oidc_test
+    - responses  # needed by tests.gcp_secretmanager*_test
     - tox  # needed by `toxfile.py`
     - types-PyYAML  # needed by credentials.injectors, inventory.plugins
     # The following dependency is used in `credentials.aim`,
@@ -327,9 +321,7 @@ repos:
     - azure-identity  # needed by credentials.azure_kv
     - azure-keyvault  # needed by credentials.azure_kv
     - boto3-stubs  # needed by credentials.awx_secretsmanager
-    - google-auth >= 2.29.0  # needed by credentials.gcp_secretmanager_oidc
-    - >-  # needed by credentials.gcp_secretmanager_oidc
-      google-cloud-secret-manager >= 2.24.0
+    - google-auth >= 2.29.0  # needed by credentials.gcp_secretmanager*
     - hypothesis
     - lxml  # dep of `--txt-report`, `--cobertura-xml-report` & `--html-report`
     - msrestazure  # needed by credentials.azure_kv
@@ -340,7 +332,7 @@ repos:
     - pytest-subtests
     - python-dsv-sdk >= 1.0.4  # needed by credentials.thycotic_dsv
     - python-tss-sdk >= 1.2.1  # needed by credentials.thycotic_tss
-    - responses  # needed by tests.gcp_secretmanager_oidc_test
+    - responses  # needed by tests.gcp_secretmanager*_test
     - tox  # needed by `toxfile.py`
     - types-PyYAML  # needed by credentials.injectors, inventory.plugins
     # The following dependency is used in `credentials.aim`,
@@ -366,9 +358,7 @@ repos:
     - azure-identity  # needed by credentials.azure_kv
     - azure-keyvault  # needed by credentials.azure_kv
     - boto3-stubs  # needed by credentials.awx_secretsmanager
-    - google-auth >= 2.29.0  # needed by credentials.gcp_secretmanager_oidc
-    - >-  # needed by credentials.gcp_secretmanager_oidc
-      google-cloud-secret-manager >= 2.24.0
+    - google-auth >= 2.29.0  # needed by credentials.gcp_secretmanager*
     - hypothesis
     - lxml  # dep of `--txt-report`, `--cobertura-xml-report` & `--html-report`
     - msrestazure  # needed by credentials.azure_kv
@@ -379,7 +369,7 @@ repos:
     - pytest-subtests
     - python-dsv-sdk >= 1.0.4  # needed by credentials.thycotic_dsv
     - python-tss-sdk >= 1.2.1  # needed by credentials.thycotic_tss
-    - responses  # needed by tests.gcp_secretmanager_oidc_test
+    - responses  # needed by tests.gcp_secretmanager*_test
     - tox  # needed by `toxfile.py`
     - types-PyYAML  # needed by credentials.injectors, inventory.plugins
     # The following dependency is used in `credentials.aim`,
@@ -408,9 +398,7 @@ repos:
     - azure-keyvault  # needed by credentials.azure_kv
     - boto3  # needed by credentials.awx_secretsmanager
     - covdefaults  # needed by pylint-pytest due to pytest-cov loading coverage
-    - google-auth  # needed by credentials.gcp_secretmanager_oidc
-    - >-  # needed by credentials.gcp_secretmanager_oidc
-      google-cloud-secret-manager
+    - google-auth  # needed by credentials.gcp_secretmanager*
     - hypothesis  # needed by pylint-pytest due to pytest-cov loading coverage
     - msrestazure  # needed by credentials.azure_kv
     - PyGithub  # needed by credentials.github_app
@@ -422,7 +410,8 @@ repos:
     - pytest-xdist  # needed by pylint-pytest since it picks up pytest's args
     - python-dsv-sdk  # needed by credentials.dsv, credentials.thycotic_dsv
     - PyYAML  # needed by credentials.injectors, inventory.plugins
-    - responses  # needed by tests.gcp_secretmanager_oidc_test
+    - requests  # needed by credentials.gcp_secretmanager*
+    - responses  # needed by tests.gcp_secretmanager*_test
     - Sphinx  # needed by the Sphinx extension stub
     - tox  # needed by `toxfile.py`
     # FIXME: drop the pytest constraint once `pylint-pytest` supports v9.2+

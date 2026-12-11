@@ -11,7 +11,7 @@ from awx_plugins.interfaces._temporary_private_django_api import (
 from google.auth import exceptions as _auth_exc
 from google.oauth2 import service_account as _service_account
 
-from . import _gcp_plumbing
+from . import _gcp_access
 from ._private_api import _types
 
 
@@ -166,7 +166,7 @@ def gcp_secretmanager_backend(**kwargs: str) -> str:
     credentials = _build_credentials(
         _load_service_account_info(kwargs.get('service_account_json')),
     )
-    return _gcp_plumbing.fetch_secret(
+    return _gcp_access.fetch_secret(
         credentials=credentials,
         inputs=kwargs,
         refresh_failure_hint=_REFRESH_FAILURE_HINT,

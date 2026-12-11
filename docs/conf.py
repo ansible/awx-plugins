@@ -240,7 +240,7 @@ nitpick_ignore = [
     ),
     (  # generic return type variable of the GCP Secret Manager plugin:
         'py:class',
-        'awx_plugins.credentials._gcp_plumbing._RT',
+        'awx_plugins.credentials._gcp_access._RT',
     ),
     # BEGIN - google-auth types that have no intersphinx mapping
     (

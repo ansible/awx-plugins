@@ -10,7 +10,7 @@ from awx_plugins.interfaces._temporary_private_django_api import (  # noqa: WPS4
 
 from google.auth import identity_pool as _identity_pool
 
-from . import _gcp_plumbing
+from . import _gcp_access
 from ._private_api import _types
 
 
@@ -280,7 +280,7 @@ def gcp_secretmanager_oidc_backend(**kwargs: str) -> str:
         ),
         workload_identity_token=workload_identity_token,
     )
-    return _gcp_plumbing.fetch_secret(
+    return _gcp_access.fetch_secret(
         credentials=credentials,
         inputs=kwargs,
         refresh_failure_hint=_REFRESH_FAILURE_HINT,

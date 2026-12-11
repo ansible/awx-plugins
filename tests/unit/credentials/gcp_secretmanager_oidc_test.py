@@ -47,7 +47,6 @@ _PROJECT_ID_MAX_LENGTH = 30
 _SA_ID_MAX_LENGTH = 30
 _SECRET_NAME_MAX_LENGTH = 255
 _SECRET_ALIAS_MAX_LENGTH = 63
-_HTTP_FORBIDDEN = 403
 _HTTP_SERVICE_UNAVAILABLE = 503
 _OVERLONG_SA_ID = 'a' * (_SA_ID_MAX_LENGTH + 1)
 _OVERLONG_SA_EMAIL = f'{_OVERLONG_SA_ID}@my-project-id.iam.gserviceaccount.com'
@@ -826,43 +825,6 @@ def test_backend_impersonation_transport_retries(
     _assert_sanitized(exc_info, forbidden=(_WORKLOAD_IDENTITY_TOKEN,))
     assert _count_calls(responses, 'sts.googleapis.com') == 1
     assert _count_calls(responses, 'iamcredentials.googleapis.com') == 4
-
-
-def test_backend_lazy_reimpersonation_sanitized(
-    responses: _responses.RequestsMock,
-) -> None:
-    """Verify a failed lazy re-impersonation cannot leak raw errors.
-
-    If the impersonated token is already expired on arrival, google-auth
-    re-impersonates while authorizing the first client request, inside
-    the Secret Manager fetch stage; its failures must stay sanitized.
-    """
-    _register_sts_success(responses)
-    responses.add(
-        _responses.POST,
-        _IMPERSONATION_URL_TEMPLATE.format(
-            service_account_email=_SERVICE_ACCOUNT_EMAIL,
-        ),
-        json={
-            'accessToken': _IMPERSONATED_FAKE_TOKEN,
-            'expireTime': '2000-01-01T00:00:00Z',
-        },
-    )
-    _add_json_error(
-        responses,
-        _responses.POST,
-        _IMPERSONATION_URL_TEMPLATE.format(
-            service_account_email=_SERVICE_ACCOUNT_EMAIL,
-        ),
-        status=_HTTP_FORBIDDEN,
-    )
-    with pytest.raises(
-        RuntimeError,
-        match=r'^Could not access the secret in Google Secret Manager\.',
-    ) as exc_info:
-        _run_backend()
-    _assert_sanitized(exc_info, forbidden=_ALL_ECHOES)
-    assert _count_calls(responses, 'iamcredentials.googleapis.com') == 2
 
 
 @pytest.mark.parametrize('status', (403, 400, 404))

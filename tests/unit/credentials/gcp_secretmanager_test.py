@@ -17,7 +17,6 @@ from cryptography.hazmat.primitives.serialization import (
     NoEncryption,
     PrivateFormat,
 )
-from google.cloud import secretmanager
 
 from awx_plugins.credentials import gcp_secretmanager
 
@@ -68,11 +67,22 @@ _EXPECTED_ACCESS_UNREACHABLE_MESSAGE = (
     f'{_ACCESS_FAILURE_PREFIX}'
     'Make sure the controller can reach secretmanager.googleapis.com.'
 )
-# The plumbing waits a fixed half second between two attempts.
+_EXPECTED_ACCESS_FALLBACK_MESSAGE = (
+    f'{_ACCESS_FAILURE_PREFIX}'
+    'Make sure the secret and the requested version exist in the '
+    'project, the service account has the Secret Manager Secret '
+    'Accessor role, and the controller can reach '
+    'secretmanager.googleapis.com.'
+)
+_EXPECTED_UNEXPECTED_RESPONSE_MESSAGE = (
+    'The Google Secret Manager response is not in the expected format.'
+)
+_EVIL_REDIRECT_URL = 'https://evil.example.com/steal'
+# The shared access module waits a fixed half second between two attempts.
 _EXPECTED_RETRY_DELAY_SECONDS = 0.5
 # Google's docs cap the JWT-bearer assertion lifetime at one hour.
 _ASSERTION_MAX_LIFETIME_SECONDS = 3600
-# The plumbing retries three times, four attempts per stage.
+# The shared access module retries three times, four attempts per stage.
 _EXPECTED_RETRY_ATTEMPTS = 4
 # google-auth's own ExponentialBackoff retries a retryable token
 # endpoint error three times in total before giving up.
@@ -83,10 +93,12 @@ _LATEST_VERSION = 'latest'
 _PROJECT_ID_MAX_LENGTH = 30
 _SECRET_NAME_MAX_LENGTH = 255
 _SECRET_ALIAS_MAX_LENGTH = 63
+_HTTP_FOUND = 302
 _HTTP_BAD_REQUEST = 400
 _HTTP_UNAUTHORIZED = 401
 _HTTP_FORBIDDEN = 403
 _HTTP_NOT_FOUND = 404
+_HTTP_BAD_GATEWAY = 502
 _HTTP_SERVICE_UNAVAILABLE = 503
 _RSA_PUBLIC_EXPONENT = 65537
 _RSA_KEY_SIZE = 1024  # the lowest value chosen for performance in tests
@@ -575,26 +587,15 @@ def test_backend_pins_token_endpoint(
     assert _count_calls(responses, 'oauth2.googleapis.com/token') == 1
 
 
-def test_backend_access_uses_self_signed_jwt(
+def test_backend_access_uses_exchanged_token(
     responses: _responses.RequestsMock,
 ) -> None:
-    """Verify the secret read carries an AIP-4111 self-signed JWT.
-
-    The Secret Manager REST transport wraps service account credentials
-    with ``always_use_jwt_access`` enabled, so the read is authorized by
-    a self-signed JWT instead of the exchanged OAuth token, which stays
-    in memory.
-    """
+    """Verify the secret read carries the exchanged OAuth access token."""
     _install_happy_path(responses)
     _run_backend()
     access_call = responses.calls[1]
-    wire_bearer = access_call.request.headers['Authorization'].removeprefix(
-        'Bearer ',
-    )
-    header, claims = _decode_assertion(wire_bearer)
-    assert header['kid'] == _SERVICE_ACCOUNT_KEY_ID
-    assert claims['iss'] == _CLIENT_EMAIL
-    assert claims['scope'] == _CLOUD_PLATFORM_SCOPE
+    wire_authorization = access_call.request.headers['Authorization']
+    assert wire_authorization == f'Bearer {_FAKE_ACCESS_TOKEN}'
 
 
 @pytest.mark.parametrize(
@@ -852,43 +853,97 @@ def test_backend_retries_wait_fixed_delay(
     assert set(recorded_delays) == {_EXPECTED_RETRY_DELAY_SECONDS}
 
 
-@pytest.fixture
-def closed_transports(
-    monkeypatch: pytest.MonkeyPatch,
-) -> list[object]:
-    """Record every Secret Manager REST transport the client closes."""
-    transport_class = (
-        secretmanager.SecretManagerServiceClient.get_transport_class('rest')
-    )
-    recorded_transports: list[object] = []
-
-    def _record_close(transport: object) -> None:
-        """Record the transport the client asks to close."""
-        recorded_transports.append(transport)
-
-    monkeypatch.setattr(transport_class, 'close', _record_close)
-    return recorded_transports
-
-
-def test_backend_closes_transport_on_success(
+@pytest.mark.parametrize(
+    'status',
+    (
+        pytest.param(_HTTP_UNAUTHORIZED, id='401'),
+        pytest.param(_HTTP_BAD_GATEWAY, id='502'),
+    ),
+)
+def test_backend_access_unmapped_status_hint(
     responses: _responses.RequestsMock,
-    closed_transports: list[object],
+    status: int,
 ) -> None:
-    """Verify a successful read closes the client transport once."""
-    _install_happy_path(responses)
-    _run_backend()
-    assert len(closed_transports) == 1
-
-
-def test_backend_closes_transport_on_failure(
-    responses: _responses.RequestsMock,
-    closed_transports: list[object],
-) -> None:
-    """Verify a failed read still closes the client transport once."""
-    _add_access_error(responses, status=_HTTP_NOT_FOUND)
-    with pytest.raises(
-        RuntimeError,
-        match=r'^Could not access the secret in Google Secret Manager\.',
-    ):
+    """Verify an unmapped error status gets the generic fixed hint."""
+    _add_access_error(responses, status=status)
+    with pytest.raises(RuntimeError) as caught:
         _run_backend()
-    assert len(closed_transports) == 1
+    assert str(caught.value) == _EXPECTED_ACCESS_FALLBACK_MESSAGE
+    assert _count_calls(responses, ':access') == 1
+
+
+@pytest.mark.parametrize(
+    'response_body',
+    (
+        pytest.param('<html>proxy error page</html>', id='not-json'),
+        pytest.param('[1, 2, 3]', id='json-array'),
+        pytest.param('{"name": "no-payload"}', id='missing-payload'),
+        pytest.param('{"payload": null}', id='null-payload'),
+        pytest.param('{"payload": "text"}', id='payload-not-object'),
+        pytest.param('{"payload": {"data": 17}}', id='data-not-string'),
+        pytest.param(
+            '{"payload": {"data": "!!not base64!!"}}',
+            id='data-not-base64',
+        ),
+    ),
+)
+def test_backend_access_malformed_response_maps(
+    responses: _responses.RequestsMock,
+    response_body: str,
+) -> None:
+    """Verify a malformed success response maps to the fixed message."""
+    _register_token_success(responses)
+    responses.add(
+        _responses.GET,
+        _ACCESS_URL_TEMPLATE.format(
+            secret_project=_SECRET_PROJECT,
+            secret_name=_SECRET_NAME,
+            secret_version=_LATEST_VERSION,
+        ),
+        body=response_body,
+    )
+    with pytest.raises(RuntimeError) as caught:
+        _run_backend()
+    assert str(caught.value) == _EXPECTED_UNEXPECTED_RESPONSE_MESSAGE
+
+
+def test_backend_access_missing_data_is_empty(
+    responses: _responses.RequestsMock,
+) -> None:
+    """Verify a payload without data is read as an empty secret.
+
+    The protobuf JSON mapping omits fields holding their default value,
+    and the default of a bytes field is empty.
+    """
+    _register_token_success(responses)
+    responses.add(
+        _responses.GET,
+        _ACCESS_URL_TEMPLATE.format(
+            secret_project=_SECRET_PROJECT,
+            secret_name=_SECRET_NAME,
+            secret_version=_LATEST_VERSION,
+        ),
+        json={'payload': {}},
+    )
+    assert not _run_backend()
+
+
+def test_backend_access_does_not_follow_redirects(
+    responses: _responses.RequestsMock,
+) -> None:
+    """Verify a redirect never takes the access token off the API host."""
+    _register_token_success(responses)
+    responses.add(
+        _responses.GET,
+        _ACCESS_URL_TEMPLATE.format(
+            secret_project=_SECRET_PROJECT,
+            secret_name=_SECRET_NAME,
+            secret_version=_LATEST_VERSION,
+        ),
+        status=_HTTP_FOUND,
+        headers={'Location': _EVIL_REDIRECT_URL},
+    )
+    with pytest.raises(RuntimeError) as caught:
+        _run_backend()
+    assert str(caught.value) == _EXPECTED_UNEXPECTED_RESPONSE_MESSAGE
+    assert not _count_calls(responses, 'evil.example.com')
