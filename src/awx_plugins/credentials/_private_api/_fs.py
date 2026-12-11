@@ -58,6 +58,11 @@ def as_trust_store_location_for_requests(
     missing certificate must therefore stay :data:`None` rather than
     become the string ``'None'``, which ``requests`` would look up as a
     file and fail on.
+
+    :param cert_path: The certificate file path :func:`CertFiles`
+        yielded, or :data:`None` when there's no certificate.
+    :returns: The path as a string, or :data:`None` to keep the
+        ``requests`` default.
     """
     # Ref: https://github.com/psf/requests/issues/7656
     return None if cert_path is None else str(cert_path)
