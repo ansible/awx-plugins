@@ -124,7 +124,7 @@ def aim_backend(**kwargs):
         res = requests.get(
             request_url + request_qs,
             timeout=30,
-            cert=str(cert),
+            cert=_fs.as_trust_store_location_for_requests(cert),
             verify=verify,
             allow_redirects=False,
         )

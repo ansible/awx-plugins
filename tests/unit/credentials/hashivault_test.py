@@ -1,6 +1,7 @@
 # pylint: disable=protected-access  # tests access private methods legitimately
 """Tests for HashiCorp Vault credential plugins."""
 
+import http as _http
 import typing as _t
 
 # NOTE: The forbidden import here is only used for typing, which warrants
@@ -10,6 +11,8 @@ from unittest import mock as _unittest_mock  # noqa: TID251 -- forbidden import
 
 import pytest
 from pytest_mock import MockerFixture
+
+from responses import RequestsMock
 
 from awx_plugins.credentials import hashivault
 from awx_plugins.credentials._private_api import _types
@@ -728,3 +731,50 @@ def test_credential_plugin_description_default() -> None:
         backend=None,
     )
     assert plugin.plugin_description == ''
+
+
+def test_oidc_kv_without_cacert_default_verify(
+    monkeypatch: pytest.MonkeyPatch,
+    responses: RequestsMock,
+) -> None:
+    """Without a CA certificate, ``requests`` should verify with its defaults.
+
+    This covers the login, the secret lookup and the token revocation.
+    Passing ``verify='None'`` makes ``requests`` look for a CA bundle file
+    named ``None`` and fail before any connection is made.
+    """
+    monkeypatch.delenv('REQUESTS_CA_BUNDLE', raising=False)
+    monkeypatch.delenv('CURL_CA_BUNDLE', raising=False)
+    default_verify = responses.matchers.request_kwargs_matcher(
+        {'verify': True},
+    )
+    responses.post(
+        'https://vault.example.com/v1/auth/jwt/login',
+        json={'auth': {'client_token': 'vault-token'}},
+        match=(default_verify,),
+    )
+    responses.get(
+        'https://vault.example.com/v1/kv/example',
+        json={'data': {'password': 'secret'}},
+        match=(default_verify,),
+    )
+    responses.post(
+        'https://vault.example.com/v1/auth/token/revoke-self',
+        status=_http.HTTPStatus.NO_CONTENT,
+        match=(default_verify,),
+    )
+    oidc_login_kwargs = {
+        'default_auth_path': 'jwt',
+        'jwt_role': 'role',
+        'workload_identity_token': 'workload-jwt',
+    }
+
+    secret = hashivault.kv_backend(
+        url='https://vault.example.com',
+        api_version='v1',
+        secret_path='kv/example',
+        secret_key='password',
+        **oidc_login_kwargs,
+    )
+
+    assert secret == 'secret'

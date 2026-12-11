@@ -45,3 +45,24 @@ def _store_self_cleaned_tmp_files(
 
 
 CertFiles = _store_self_cleaned_tmp_files
+
+
+def as_trust_store_location_for_requests(
+    cert_path: _pth.Path | None,
+    /,
+) -> str | None:
+    """Turn a path yielded by :func:`CertFiles` into a ``requests`` argument.
+
+    ``requests`` only treats a :class:`str` as a CA bundle or client
+    certificate path, and treats :data:`None` as "use the default". A
+    missing certificate must therefore stay :data:`None` rather than
+    become the string ``'None'``, which ``requests`` would look up as a
+    file and fail on.
+
+    :param cert_path: The certificate file path :func:`CertFiles`
+        yielded, or :data:`None` when there's no certificate.
+    :returns: The path as a string, or :data:`None` to keep the
+        ``requests`` default.
+    """
+    # Ref: https://github.com/psf/requests/issues/7656
+    return None if cert_path is None else str(cert_path)

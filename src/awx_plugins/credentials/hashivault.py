@@ -491,7 +491,11 @@ def _revoke_self_token(
     if namespace != '':
         sess.headers['X-Vault-Namespace'] = namespace
     with _fs.CertFiles(certificate=cacert) as cert:
-        resp = sess.post(url, verify=str(cert), timeout=30)
+        resp = sess.post(
+            url,
+            verify=_fs.as_trust_store_location_for_requests(cert),
+            timeout=30,
+        )
     resp.raise_for_status()
 
 
@@ -568,7 +572,9 @@ def method_auth(**kwargs):
     if kwargs['auth_param'].get('username'):
         request_url = request_url + '/' + (kwargs['username'])
     with _fs.CertFiles(certificate=cacert) as cert:
-        request_kwargs['verify'] = str(cert)
+        request_kwargs['verify'] = _fs.as_trust_store_location_for_requests(
+            cert,
+        )
         # TLS client certificate support
         if kwargs.get('client_cert_public') and kwargs.get(
             'client_cert_private',
@@ -643,7 +649,9 @@ def kv_backend(  # noqa: WPS211 -- the same as too-many-arguments
 
     request_url = urljoin(url, '/'.join(['v1'] + path_segments)).rstrip('/')
     with _fs.CertFiles(certificate=cacert) as cert:
-        request_kwargs['verify'] = str(cert)
+        request_kwargs['verify'] = _fs.as_trust_store_location_for_requests(
+            cert,
+        )
         request_retries = 0
         while request_retries < 5:
             response = sess.get(request_url, **request_kwargs)
@@ -717,7 +725,9 @@ def ssh_backend(  # noqa: WPS211 -- the same as too-many-arguments
     request_url = '/'.join([url, secret_path, 'sign', role]).rstrip('/')
 
     with _fs.CertFiles(certificate=cacert) as cert:
-        request_kwargs['verify'] = str(cert)
+        request_kwargs['verify'] = _fs.as_trust_store_location_for_requests(
+            cert,
+        )
         request_retries = 0
         while request_retries < 5:
             resp = sess.post(request_url, **request_kwargs)
