@@ -45,3 +45,14 @@ Use the AWX User Interface to configure and use each of the supported 3-party se
 7. If necessary, supply any information manually for those fields that do not use linking as a way of retrieving sensitive information.
 
 8. Click :guilabel:`Save` when done.
+
+
+Azure Key Vault OIDC setup
+--------------------------
+
+1. Expose AAP's OIDC discovery and JWKS endpoints to Entra.
+2. Register an Entra application and grant it Key Vault secret-read access.
+3. Add an **Other issuer** federated credential using the exact AAP issuer and
+   workload subject. Try the vault URL as its audience; confirm Entra accepts it.
+4. In AAP, create the Azure Key Vault OIDC credential with the vault URL, tenant
+   ID and client ID. Link a secret name and optional version, then run a job.
