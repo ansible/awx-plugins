@@ -13,3 +13,4 @@ pytest-mock
 pytest-responses
 pytest-subtests  # allows marking bits of test functions as subtests
 pytest-xdist
+responses  # used by `tests/unit/credentials/gcp_secretmanager_oidc_test.py`; already pulled in by `pytest-responses`

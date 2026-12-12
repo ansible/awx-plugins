@@ -238,6 +238,28 @@ nitpick_ignore = [
         'py:class',
         'awx_plugins.credentials.hashivault._RT',
     ),
+    (  # generic return type variable of the GCP Secret Manager plugin:
+        'py:class',
+        'awx_plugins.credentials._gcp_access._RT',
+    ),
+    # BEGIN - google-auth types that have no intersphinx mapping
+    (
+        'py:class',
+        'google.auth.credentials.Credentials',
+    ),
+    (
+        'py:class',
+        'google.auth.identity_pool.Credentials',
+    ),
+    (  # google-auth, see above:
+        'py:class',
+        'google.auth.identity_pool.SubjectTokenSupplier',
+    ),
+    (  # google-auth, see above:
+        'py:class',
+        'google.oauth2.service_account.Credentials',
+    ),
+    # END - google-auth types that have no intersphinx mapping
     ('py:class', '_PT'),  # generic ParamSpec type variable
     ('py:class', '_contextvars.ContextVar'),  # unresolved context var type
     ('py:class', 'EnvVarsType'),
