@@ -17,7 +17,7 @@ azure-core==1.41.0
     #   azure-keyvault-keys
     #   azure-keyvault-secrets
     #   msrest
-azure-identity==1.27.0
+azure-identity==1.27.1
     # via awx-plugins-core (pyproject.toml)
 azure-keyvault==4.2.0
     # via awx-plugins-core (pyproject.toml)
@@ -27,9 +27,9 @@ azure-keyvault-keys==4.12.0
     # via azure-keyvault
 azure-keyvault-secrets==4.12.0
     # via azure-keyvault
-boto3==1.44.9
+boto3==1.44.23
     # via awx-plugins-core (pyproject.toml)
-botocore==1.44.9
+botocore==1.44.23
     # via
     #   boto3
     #   s3transfer
@@ -45,7 +45,7 @@ charset-normalizer==3.5.3
     # via requests
 covdefaults==2.3.0
     # via -r dependencies/direct/py.in
-coverage==7.17.5
+coverage==7.18.0
     # via
     #   -r dependencies/direct/py.in
     #   covdefaults
@@ -53,7 +53,7 @@ coverage==7.17.5
     #   pytest-cov
 coverage-enable-subprocess==1.0
     # via -r dependencies/direct/py.in
-cryptography==50.0.2
+cryptography==51.0.1
     # via
     #   -r dependencies/direct/py.in
     #   adal
@@ -63,9 +63,9 @@ cryptography==50.0.2
     #   pyjwt
 execnet==2.1.2
     # via pytest-xdist
-hypothesis==6.170.17
+hypothesis==6.173.3
     # via -r dependencies/direct/py.in
-idna==3.20
+idna==3.22
     # via requests
 iniconfig==2.3.1
     # via pytest
@@ -83,7 +83,7 @@ jmespath==1.1.0
     #   botocore
 markupsafe==3.0.4
     # via jinja2
-msal==1.39.0
+msal==1.40.0
     # via
     #   azure-identity
     #   msal-extensions
@@ -95,15 +95,16 @@ msrestazure==0.6.4.post1
     # via awx-plugins-core (pyproject.toml)
 oauthlib==4.0.1
     # via requests-oauthlib
-packaging==26.3
+packaging==26.4
     # via pytest
 pluggy==1.7.0
     # via
     #   pytest
     #   pytest-cov
+    #   pytest-xdist
 pycparser==3.12
     # via cffi
-pygithub==2.10.0
+pygithub==2.11.0
     # via awx-plugins-core (pyproject.toml)
 pygments==2.21.0
     # via pytest
@@ -131,7 +132,7 @@ pytest-responses==0.6.0
     # via -r dependencies/direct/py.in
 pytest-subtests==0.15.0
     # via -r dependencies/direct/py.in
-pytest-xdist==3.8.0
+pytest-xdist==3.9.0
     # via -r dependencies/direct/py.in
 python-dateutil==2.9.0.post0
     # via
