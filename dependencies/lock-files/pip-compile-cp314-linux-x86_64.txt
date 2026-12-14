@@ -8,7 +8,7 @@ build==1.6.1
     # via pip-tools
 click==8.5.1
     # via pip-tools
-packaging==26.3
+packaging==26.4
     # via
     #   build
     #   wheel
@@ -22,7 +22,7 @@ wheel==0.48.0
     # via pip-tools
 
 # The following packages are considered to be unsafe in a requirements file:
-pip==26.3
+pip==26.3.1
     # via pip-tools
 setuptools==84.2.1
     # via pip-tools
