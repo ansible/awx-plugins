@@ -10,11 +10,11 @@ certifi==2026.11.20
     # via requests
 charset-normalizer==3.5.3
     # via requests
-docutils==0.23
+docutils==0.23.1
     # via readme-renderer
 id==1.6.1
     # via twine
-idna==3.20
+idna==3.22
     # via requests
 importlib-metadata==10.2.0
     # via keyring
@@ -38,7 +38,7 @@ more-itertools==11.2.1
     #   jaraco-functools
 nh3==0.3.8
     # via readme-renderer
-packaging==26.3
+packaging==26.4
     # via
     #   setuptools-scm
     #   twine
