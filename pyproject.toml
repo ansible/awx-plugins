@@ -81,6 +81,8 @@ thycotic_dsv = "awx_plugins.credentials.dsv:dsv_plugin"
 thycotic_tss = "awx_plugins.credentials.tss:tss_plugin"
 aws_secretsmanager_credential = "awx_plugins.credentials.aws_secretsmanager:aws_secretmanager_plugin"
 github_app_lookup = "awx_plugins.credentials.github_app:github_app_lookup"
+infisical_secrets = "awx_plugins.credentials.infisical:infisical_secrets_plugin"
+infisical_secrets_oidc = "awx_plugins.credentials.infisical:infisical_secrets_oidc_plugin"
 
 [project.entry-points."awx_plugins.managed_credentials"] # new entry points group name
 ssh = "awx_plugins.credentials.plugins:ssh"
@@ -189,6 +191,14 @@ credentials-thycotic-tss = [
 credentials-aws-secretsmanager-credential = [
   "awx_plugins.interfaces",
   "boto3",
+]
+credentials-infisical-secrets = [
+  "awx_plugins.interfaces",
+  "requests",
+]
+credentials-infisical-secrets-oidc = [
+  "awx_plugins.interfaces",
+  "requests",
 ]
 inventory-azure-rm = [
   "awx_plugins.interfaces",
