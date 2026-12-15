@@ -90,6 +90,16 @@ credential_plugins = (
         'infisical_secrets_oidc',
         'awx_plugins.credentials.infisical:infisical_secrets_oidc_plugin',
     ),
+    EntryPointParam(
+        'awx_plugins.credentials',
+        'infisical_ssh',
+        'awx_plugins.credentials.infisical_ssh:infisical_ssh_plugin',
+    ),
+    EntryPointParam(
+        'awx_plugins.credentials',
+        'infisical_ssh_oidc',
+        'awx_plugins.credentials.infisical_ssh:infisical_ssh_oidc_plugin',
+    ),
 )
 
 
