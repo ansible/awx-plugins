@@ -33,9 +33,9 @@ babel==2.19.0
     # via sphinx
 beautifulsoup4==4.15.0
     # via furo
-boto3==1.44.23
+boto3==1.45.1
     # via awx-plugins-core (pyproject.toml)
-botocore==1.44.23
+botocore==1.45.1
     # via
     #   boto3
     #   s3transfer
@@ -83,7 +83,7 @@ jmespath==1.1.0
     #   botocore
 linkify-it-py==2.2.1
     # via myst-parser
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
     # via
     #   mdit-py-plugins
     #   myst-parser
@@ -140,7 +140,7 @@ python-dsv-sdk==1.0.4
     # via awx-plugins-core (pyproject.toml)
 python-tss-sdk==2.0.1
     # via awx-plugins-core (pyproject.toml)
-pyyaml==6.0.4
+pyyaml==6.0.5
     # via
     #   awx-plugins-core (pyproject.toml)
     #   myst-parser
@@ -160,7 +160,7 @@ requests==2.34.2
     #   sphinxcontrib-spelling
 requests-oauthlib==2.0.0
     # via msrest
-s3transfer==0.19.3
+s3transfer==0.19.4
     # via boto3
 six==1.17.0
     # via
@@ -217,7 +217,7 @@ typing-extensions==4.16.0
     #   azure-keyvault-keys
     #   azure-keyvault-secrets
     #   beautifulsoup4
-urllib3==2.8.0
+urllib3==2.8.1
     # via
     #   botocore
     #   pygithub

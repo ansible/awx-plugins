@@ -30,7 +30,7 @@ jeepney==0.9.0
     #   secretstorage
 keyring==25.7.0
     # via twine
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
     # via rich
 mdurl==0.1.2
     # via markdown-it-py
@@ -69,7 +69,7 @@ setuptools-scm==10.3.4
     # via -r dependencies/direct/metadata-validation.in
 twine==7.0.0
     # via -r dependencies/direct/metadata-validation.in
-urllib3==2.8.0
+urllib3==2.8.1
     # via
     #   id
     #   requests
