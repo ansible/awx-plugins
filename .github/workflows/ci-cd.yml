@@ -530,7 +530,15 @@ jobs:
         ${{ matrix.runner-vm-os }}
       source-tarball-name: >-
         ${{ needs.pre-setup.outputs.sdist-artifact-name }}
-      timeout-minutes: 5
+      timeout-minutes: >-
+        ${{
+          case(
+            startsWith(matrix.runner-vm-os, 'macos-'),
+            endsWith(matrix.runner-vm-os, '-intel'),
+            7,
+            5
+          )
+        }}
       toxenv: >-
         ${{ matrix.toxenv }}
       # tox-provision-args: >-

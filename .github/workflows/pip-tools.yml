@@ -135,6 +135,15 @@ jobs:
       lock-file-extra-input: ${{ matrix.lock-file-extra-input }}
       python-version: ${{ matrix.python-version }}
       runner-vm-os: ${{ matrix.runner-vm-os }}
+      timeout-minutes: >-
+        ${{
+          case(
+            startsWith(matrix.runner-vm-os, 'macos-'),
+            endsWith(matrix.runner-vm-os, '-intel'),
+            4,
+            3
+          )
+        }}
       upgrade-package: >-
         ${{
           github.event_name == 'workflow_dispatch'
