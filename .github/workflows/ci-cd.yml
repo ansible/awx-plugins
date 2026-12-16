@@ -533,8 +533,8 @@ jobs:
       timeout-minutes: >-
         ${{
           case(
-            startsWith(matrix.runner-vm-os, 'macos-'),
-            endsWith(matrix.runner-vm-os, '-intel'),
+            startsWith(matrix.runner-vm-os, 'macos-')
+            && endsWith(matrix.runner-vm-os, '-intel'),
             7,
             5
           )
