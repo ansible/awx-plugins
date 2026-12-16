@@ -27,9 +27,9 @@ azure-keyvault-keys==4.12.0
     # via azure-keyvault
 azure-keyvault-secrets==4.12.0
     # via azure-keyvault
-boto3==1.44.23
+boto3==1.45.1
     # via awx-plugins-core (pyproject.toml)
-botocore==1.44.23
+botocore==1.45.1
     # via
     #   boto3
     #   s3transfer
@@ -63,7 +63,7 @@ cryptography==51.0.1
     #   pyjwt
 execnet==2.1.2
     # via pytest-xdist
-hypothesis==6.173.3
+hypothesis==6.177.0
     # via -r dependencies/direct/py.in
 idna==3.22
     # via requests
@@ -142,7 +142,7 @@ python-dsv-sdk==1.0.4
     # via awx-plugins-core (pyproject.toml)
 python-tss-sdk==2.0.1
     # via awx-plugins-core (pyproject.toml)
-pyyaml==6.0.4
+pyyaml==6.0.5
     # via
     #   awx-plugins-core (pyproject.toml)
     #   responses
@@ -162,7 +162,7 @@ requests-oauthlib==2.0.0
     # via msrest
 responses==0.26.3
     # via pytest-responses
-s3transfer==0.19.3
+s3transfer==0.19.4
     # via boto3
 six==1.17.0
     # via
@@ -177,8 +177,9 @@ typing-extensions==4.16.0
     #   azure-keyvault-certificates
     #   azure-keyvault-keys
     #   azure-keyvault-secrets
-urllib3==2.8.0
+urllib3==2.8.1
     # via
+    #   -r dependencies/direct/py.in
     #   botocore
     #   pygithub
     #   requests
