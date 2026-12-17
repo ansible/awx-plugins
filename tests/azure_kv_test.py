@@ -190,10 +190,7 @@ class _AzureService:
         self.calls: list[_Request] = []
         self.token_status = _HTTP_OK
         self.secret_status = _HTTP_OK
-        self.token_body: dict[str, object] = {
-            'access_token': 'azure-access-token',
-            'expires_in': 3600,
-        }
+        self.token_body: dict[str, object] | bytes | None = None
         self.failure = ''
         self.challenge_resource = 'https://vault.azure.net'
 
@@ -214,12 +211,17 @@ class _AzureService:
             raise requests.ConnectionError('assertion-sensitive')
         if self.failure == 'invalid-json':
             return _json_response(url, _HTTP_OK, b'invalid-json')
-        body: dict[str, object] = self.token_body
+        body: dict[str, object] | bytes = {
+            'access_token': 'azure-access-token',
+            'expires_in': 3600,
+        }
         if self.token_status != _HTTP_OK:
             body = {
                 'error': 'invalid_client',
                 'error_description': f'assertion-sensitive {_WORKLOAD_TOKEN}',
             }
+        if self.token_body is not None:
+            body = self.token_body
         return _json_response(url, self.token_status, body)
 
     def _vault_response(
@@ -498,6 +500,97 @@ def test_azure_oidc_errors_are_sanitized(
     assert error.value.__suppress_context__
     assert 'assertion-sensitive' not in caplog.text
     assert _WORKLOAD_TOKEN not in caplog.text
+
+
+@pytest.mark.parametrize(
+    ('token_body', 'expected'),
+    (
+        pytest.param(
+            {
+                'error': 'invalid_client',
+                'error_description': 'AADSTS5002723: No signing key ID was provided.',
+            },
+            'AADSTS5002723: No signing key ID was provided.',
+            id='json',
+        ),
+        pytest.param(
+            b'Azure token request failed.',
+            'Azure token request failed.',
+            id='text',
+        ),
+    ),
+)
+def test_azure_oidc_reports_entra_failure_details(
+    azure_service: _AzureService,
+    token_body: dict[str, object] | bytes,
+    expected: str,
+) -> None:
+    """Include the Entra status and response in authentication failures."""
+    azure_service.token_status = _HTTP_BAD_REQUEST
+    azure_service.token_body = token_body
+    with pytest.raises(
+        RuntimeError,
+        match=r'Azure workload identity authentication failed.*400',
+    ) as error:
+        azure_kv.azure_keyvault_oidc_backend(
+            url='https://example.vault.azure.net',
+            tenant='tenant-id',
+            client='client-id',
+            workload_identity_token=_WORKLOAD_TOKEN,
+            secret_field='example',
+        )
+    assert expected in str(error.value)
+
+
+@pytest.mark.parametrize(
+    'assertion',
+    (
+        pytest.param(_WORKLOAD_TOKEN, id='workload-token'),
+        pytest.param('invalid"assertion', id='escaped-assertion'),
+    ),
+)
+def test_azure_oidc_omits_assertion_response(
+    azure_service: _AzureService,
+    assertion: str,
+) -> None:
+    """Do not disclose a response that may include a workload assertion."""
+    azure_service.token_status = _HTTP_BAD_REQUEST
+    azure_service.token_body = {
+        'error': 'invalid_client',
+        'error_description': f'assertion-sensitive {assertion}',
+    }
+    with pytest.raises(
+        RuntimeError,
+        match=r'HTTP 400: \[response omitted\]',
+    ) as error:
+        azure_kv.azure_keyvault_oidc_backend(
+            url='https://example.vault.azure.net',
+            tenant='tenant-id',
+            client='client-id',
+            workload_identity_token=assertion,
+            secret_field='example',
+        )
+    assert assertion not in str(error.value)
+
+
+def test_azure_oidc_omits_json_escaped_assertions(
+    azure_service: _AzureService,
+) -> None:
+    """Do not disclose an assertion escaped in an Entra JSON response."""
+    azure_service.token_status = _HTTP_BAD_REQUEST
+    assertion = _WORKLOAD_TOKEN
+    escaped_assertion = assertion.replace('.', r'\u002e')
+    azure_service.token_body = (
+        f'{{"error_description": "{escaped_assertion}"}}'.encode()
+    )
+    with pytest.raises(RuntimeError, match=r'HTTP 400: \[response omitted\]'):
+        azure_kv.azure_keyvault_oidc_backend(
+            url='https://example.vault.azure.net',
+            tenant='tenant-id',
+            client='client-id',
+            workload_identity_token=assertion,
+            secret_field='example',
+        )
 
 
 def test_azure_oidc_schema() -> None:

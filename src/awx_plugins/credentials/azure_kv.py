@@ -14,6 +14,7 @@ Functions:
 - ``azure_keyvault_plugin``: Defines the credential plugin interface.
 """
 
+import json
 import re
 import time
 from http import HTTPStatus
@@ -290,8 +291,23 @@ class _FederatedCredential:
             <= response.status_code
             < HTTPStatus.MULTIPLE_CHOICES
         ):
+            response_text = response.text
+            try:
+                decoded_response = json.dumps(
+                    response.json(),
+                    ensure_ascii=False,
+                )
+            except ValueError:
+                decoded_response = response_text
+            if (
+                not re.fullmatch(r'[A-Za-z0-9_.-]+', self._assertion)
+                or self._assertion in response_text
+                or self._assertion in decoded_response
+            ):
+                response_text = '[response omitted]'
             raise RuntimeError(
-                'Azure workload identity authentication failed.',
+                'Azure workload identity authentication failed. '
+                f'HTTP {response.status_code}: {response_text}',
             ) from None
         return response
 
