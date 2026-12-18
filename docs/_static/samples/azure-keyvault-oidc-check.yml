@@ -1,0 +1,10 @@
+---
+- name: Check the linked secret
+  hosts: localhost
+  gather_facts: false
+  tasks:
+  - name: Check that the secret is available without printing it
+    ansible.builtin.assert:
+      that:
+      - lookup('ansible.builtin.env', 'KEYNAME') | length > 0
+    no_log: true

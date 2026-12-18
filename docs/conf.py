@@ -244,7 +244,7 @@ nitpick_ignore = [
 ]
 
 
-def _replace_missing_tokencredential_reference(
+def _replace_missing_azure_reference(
     app: Sphinx,
     env: BuildEnvironment,
     node: pending_xref,
@@ -254,14 +254,29 @@ def _replace_missing_tokencredential_reference(
         return None
 
     ref_target = node.get('reftarget', '')
-    if ref_target != 'azure.core.credentials.TokenCredential':
+    ref_uris = {
+        'azure.core.credentials.TokenCredential': (
+            'https://github.com/Azure/azure-sdk-for-python/blob/main/'
+            'sdk/core/azure-core/azure/core/credentials.py'
+        ),
+        'azure.core.credentials.AccessToken': (
+            'https://learn.microsoft.com/en-us/python/api/azure-core/'
+            'azure.core.credentials.accesstoken?view=azure-python'
+        ),
+        'azure.core.exceptions.AzureError': (
+            'https://learn.microsoft.com/en-us/python/api/azure-core/'
+            'azure.core.exceptions.azureerror?view=azure-python'
+        ),
+    }
+    ref_uri = ref_uris.get(ref_target)
+    if ref_uri is None:
         return None
 
     return reference(
         ref_target,
         ref_target,
         internal=False,
-        refuri='https://github.com/Azure/azure-sdk-for-python/blob/main/sdk/core/azure-core/azure/core/credentials.py',
+        refuri=ref_uri,
     )
 
 
@@ -273,7 +288,7 @@ def setup(app: Sphinx) -> dict[str, bool | str]:
     """
     app.connect(
         'missing-reference',
-        _replace_missing_tokencredential_reference,
+        _replace_missing_azure_reference,
     )
 
     return {
