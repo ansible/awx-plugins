@@ -95,6 +95,8 @@ ignore = [
   "RUF005",  # collection-literal-concatenation  # FIXME
   "RUF100",  # Ruff doesn't know about WPS
   "RUF102",  # Ruff doesn't know about WPS
+  "RUF105",  # noqa-comments  # other linters share `noqa` codes
+  "RUF106",  # rule-codes-in-suppression-comments  # same, for `ruff:ignore`
 ]
 preview = true  # Live dangerously
 select = [
