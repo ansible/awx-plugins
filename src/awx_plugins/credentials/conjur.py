@@ -108,7 +108,7 @@ def conjur_backend(**kwargs):
         # https://www.conjur.org/api.html#authentication-authenticate-post
         auth_kwargs['verify'] = _fs.as_trust_store_location_for_requests(cert)
         try:
-            resp = requests.post(  # noqa: S113; FIXME: add a reasonable timeout
+            resp = requests.post(  # noqa: S113  # FIXME: add a reasonable timeout
                 urljoin(
                     url,
                     '/'.join(
@@ -125,7 +125,7 @@ def conjur_backend(**kwargs):
             )
             resp.raise_for_status()
         except requests.exceptions.HTTPError:
-            resp = requests.post(  # noqa: S113; FIXME: add a reasonable timeout
+            resp = requests.post(  # noqa: S113  # FIXME: add a reasonable timeout
                 urljoin(
                     url,
                     '/'.join(

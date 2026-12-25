@@ -500,7 +500,7 @@ def _revoke_self_token(
 
 
 @_ctx.contextmanager
-def _vault_token(**kwargs: str) -> _abc.Iterator[str]:
+def _vault_token(**kwargs: str) -> _abc.Generator[str, None, None]:
     """Context manager that yields a Vault token and revokes it on exit if obtained via workload identity."""
     is_oidc_context = 'workload_identity_token' in kwargs
     token = handle_auth(**kwargs)
@@ -518,7 +518,7 @@ def _vault_token(**kwargs: str) -> _abc.Iterator[str]:
 
 
 @_ctx.contextmanager
-def _token_in_context(token: str, /) -> _abc.Iterator[None]:
+def _token_in_context(token: str, /) -> _abc.Generator[None, None, None]:
     """Set a token for the execution context lifetime."""
     var_ctx_token = _AUTH_TOKEN.set(token)
     try:
@@ -671,7 +671,7 @@ def kv_backend(  # noqa: WPS211 -- the same as too-many-arguments
         try:
             if (
                 (secret_key != 'data')
-                and (  # noqa: S105; not a password
+                and (  # noqa: S105  # not a password
                     secret_key not in json['data']
                 )
                 and ('data' in json['data'])
