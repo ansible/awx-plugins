@@ -671,7 +671,7 @@ def kv_backend(  # noqa: WPS211 -- the same as too-many-arguments
         try:
             if (
                 (secret_key != 'data')
-                and (  # noqa: S105; not a password
+                and (  # noqa: S105  # not a password
                     secret_key not in json['data']
                 )
                 and ('data' in json['data'])

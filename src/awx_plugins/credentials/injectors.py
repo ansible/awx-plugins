@@ -62,7 +62,7 @@ def gce(
     if 'INVENTORY_UPDATE_ID' not in env:
         env['GCE_EMAIL'] = username
         env['GCE_PROJECT'] = project
-    json_cred['token_uri'] = (  # noqa: S105; not a password
+    json_cred['token_uri'] = (  # noqa: S105  # not a password
         'https://oauth2.googleapis.com/token'
     )
 
